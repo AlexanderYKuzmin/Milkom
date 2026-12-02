@@ -126,15 +126,15 @@ local function calcOneCounter(counter, tStart, tEnd)
         if a ~= nil and b ~= nil then
           consumption = b - a
           if consumption < 0 then
-            logger.warnF(LOG_TAG,
-              "counter=%d: negative consumption (%s) for %s, set 0",
-              counter.n, tostring(consumption), counter.volumeSource)
+            --logger.warnF(LOG_TAG,
+             -- "counter=%d: negative consumption (%s) for %s, set 0",
+           --   counter.n, tostring(consumption), counter.volumeSource)
             consumption = 0
           end
         end
       else
-        logger.warnF(LOG_TAG, "counter=%d: no volume data for %s",
-          counter.n, counter.volumeSource)
+        --logger.warnF(LOG_TAG, "counter=%d: no volume data for %s",
+        --  counter.n, counter.volumeSource)
       end
     end
 
@@ -153,15 +153,15 @@ local function calcOneCounter(counter, tStart, tEnd)
       values[#values + 1] = { name = counter.consumptionTag, value = consumption, quality = QUALITY_GOOD }
     end
 
-    logger.infoF(LOG_TAG,
-      "counter=%d: avg=%s max=%s min=%s cons=%s, write %d tag(s)",
-      counter.n, tostring(avg), tostring(maxV), tostring(minV), tostring(consumption), #values)
+    --logger.infoF(LOG_TAG,
+    --  "counter=%d: avg=%s max=%s min=%s cons=%s, write %d tag(s)",
+     -- counter.n, tostring(avg), tostring(maxV), tostring(minV), tostring(consumption), #values)
 
     if #values > 0 then
       await(tagApi.writeMany({ values = values }))
-      logger.infoF(LOG_TAG, "counter=%d: writeMany OK (%d tag(s))", counter.n, #values)
+      --logger.infoF(LOG_TAG, "counter=%d: writeMany OK (%d tag(s))", counter.n, #values)
     else
-      logger.warnF(LOG_TAG, "counter=%d: nothing to write", counter.n)
+      --logger.warnF(LOG_TAG, "counter=%d: nothing to write", counter.n)
     end
   end)
 end
@@ -206,7 +206,7 @@ local function onMainDateChanged()
 
     -- 2) последовательный расчёт по всем расходомерам
     for _, c in ipairs(COUNTERS) do
-      logger.infoF(LOG_TAG, "runCounterCalc(%d): %s..%s", c.n, tostring(s), tostring(f))
+      --logger.infoF(LOG_TAG, "runCounterCalc(%d): %s..%s", c.n, tostring(s), tostring(f))
       await(calcOneCounter(c, s, f))
     end
 
@@ -227,7 +227,7 @@ end
 local handler
 
 function M.start()
-  logger.info(LOG_TAG, "=== start() ===")
+  logger.info(LOG_TAG, "=== start datehandler ===")
   warmup = true
 
   -- Страховка: через 3 с warmup снимается принудительно.

@@ -9,6 +9,7 @@ local async     = require("async")
 local tagApi    = require("simplight.api.channels")
 local time      = require("time")
 local moments   = require("moments")
+local logger  = require("logger")
 
 local M = {}
 
@@ -42,6 +43,7 @@ function M.new(cfg)
 
   function self.runOnce()
     return async(function()
+    logger.infoF(LOG_TAG, "runOnce START")  -- или print
       local now = time.now()
       local values = {}
       for _, w in ipairs(WINDOWS) do

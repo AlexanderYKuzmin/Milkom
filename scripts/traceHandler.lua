@@ -90,7 +90,7 @@ local function writeGeneral()
   end
   lastGeneral = general
 
-  logger.infoF(LOG_TAG, "write %s = %s", TARGET_TAG, tostring(general))
+  --logger.infoF(LOG_TAG, "write %s = %s", TARGET_TAG, tostring(general))
 
   async(function()
     local ok, err = pcall(function()
@@ -101,9 +101,9 @@ local function writeGeneral()
       }))
     end)
     if not ok then
-      logger.errorF(LOG_TAG, "writeMany FAILED for %s: %s", TARGET_TAG, tostring(err))
+     -- logger.errorF(LOG_TAG, "writeMany FAILED for %s: %s", TARGET_TAG, tostring(err))
     else
-      logger.infoF(LOG_TAG, "writeMany OK: %s = %s", TARGET_TAG, tostring(general))
+     -- logger.infoF(LOG_TAG, "writeMany OK: %s = %s", TARGET_TAG, tostring(general))
     end
   end)
 end
@@ -113,12 +113,12 @@ end
 local function initialCheck()
   return async(function()
     local results = await(tagApi.readMany(traceTagNames))
-    if not results or #results < #traceTagNames then
-      logger.warnF(LOG_TAG,
-        "initialCheck: readMany returned invalid result (%s of %d)",
-        tostring(results and #results or 0), #traceTagNames)
-      return
-    end
+    --if not results or #results < #traceTagNames then
+      --logger.warnF(LOG_TAG,
+       -- "initialCheck: readMany returned invalid result (%s of %d)",
+      --  tostring(results and #results or 0), #traceTagNames)
+     -- return
+    --end
 
     for i, tag in ipairs(traceTagNames) do
       local entry = results[i]
@@ -127,12 +127,12 @@ local function initialCheck()
         val = true
       end
       traceState[tag] = val
-      logger.infoF(LOG_TAG, "initial %s = %s (quality=%s)",
-        tag, tostring(val), tostring(entry and entry.quality))
+      --logger.infoF(LOG_TAG, "initial %s = %s (quality=%s)",
+        --tag, tostring(val), tostring(entry and entry.quality))
     end
 
     lastGeneral = nil  -- заставим writeGeneral записать начальное значение
-    writeGeneral()
+    --writeGeneral()
   end)
 end
 
@@ -151,7 +151,7 @@ local function handleChange(tagName, newValue)
     return
   end
   traceState[tagName] = val
-  logger.infoF(LOG_TAG, "[%s] Показать_трассу = %s", c.n, tostring(val))
+  --logger.infoF(LOG_TAG, "[%s] Показать_трассу = %s", c.n, tostring(val))
 
   writeGeneral()
 end
@@ -161,7 +161,7 @@ end
 local handler
 
 function M.start()
-  logger.info(LOG_TAG, "=== start() ===")
+  logger.info(LOG_TAG, "=== start tracehandler ===")
 
   initialCheck()
     :catch(function(err)
@@ -171,13 +171,13 @@ function M.start()
   handler = function(event)
     local changes = event.changes or {}
     for _, change in ipairs(changes) do
-      logger.infoF(LOG_TAG, "channelChanges: %s = %s", tostring(change.name), tostring(change.value))
+      --logger.infoF(LOG_TAG, "channelChanges: %s = %s", tostring(change.name), tostring(change.value))
       handleChange(change.name, change.value)
     end
   end
 
   events.on("channelChanges", handler)
-  logger.info(LOG_TAG, "subscribed to channelChanges")
+  --logger.info(LOG_TAG, "subscribed to channelChanges")
 end
 
 function M.stop()

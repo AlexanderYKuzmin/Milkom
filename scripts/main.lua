@@ -1,7 +1,9 @@
 local logger = require("logger")
 logger.info("main", "=== СТАРТ СКРИПТОВ ===")
 
-local stateHandling = require("stateHandling")
+local log = require("log")
+
+--local stateHandling = require("stateHandling")
 local dateHandler = require("dateHandler")
 local traceHandler = require("traceHandler")
 
@@ -16,8 +18,20 @@ for _, cfg in ipairs(flowConfig) do
   flowSteps[#flowSteps+1] = { name = cfg.id .. ".flow", runOnce = agg.runOnce }
 end
 
-flowScheduler.start(flowSteps)
+flowScheduler.start(flowSteps, {
+  pollMs         = 60000,
+  --startOffsetMs  = 10000,
+  runImmediately = true,
+  slowStepMs     = 2000,
+  logName        = "flow_sched",
+})
 
 --stateHandling.start()
+
 dateHandler.start()
-traceHandler.start()
+
+setTimeout(function()
+  local ok, err = pcall(function() traceHandler.start() end)
+  if not ok then logger.error("main", "traceHandler START FAIL: " .. tostring(err)) end
+end, 10000)
+--traceHandler.start()
