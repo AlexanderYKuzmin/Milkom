@@ -32,28 +32,66 @@ function M.new(cfg)
     { avg = cfg.avg.year,  max = cfg.max.year,  ms = 365 * 24 * MS_PER_HOUR },
   }
 
-  local function queryWindow(tagName, now, windowMs)
-    local opts = { channelName = tagName, start = now - windowMs, ending = now }
-    local avg, mx
-    local ok
-    ok, avg = pcall(function() return moments.getAverage(opts) end); if not ok then avg = nil end
-    ok, mx  = pcall(function() return moments.getMax(opts) end);     if not ok then mx  = nil end
-    return avg, mx
-  end
-
+  -- ВАЖНО: moments.* и tagApi.writeMany в SimpLight — асинхронные функции.
+  -- Их нельзя вызывать через "return moments.getX(opts)" без await: возвращается
+  -- промис (таблица), который затем пишется в тег / приводит к отмене контекста
+  -- ("context canceled"). Вызов должен быть внутри async-корутины и обязательно
+  -- через await().
+  --
+  -- КЛЮЧЕВОЕ (проверено на логах SimpLight 5.0):
+  --  1) Нельзя оборачивать await() во вложенную ФУНКЦИЮ (pcall(function()
+  --     await(...) end)) — await теряется на чужом фрейме Lua-стека:
+  --     "attempt to call a non-function object".
+  --  2) Нельзя вызывать moments.* через pcall(moments.getAverage, opts) с
+  --     последующим await(result) в основном теле — этот вариант тоже даёт
+  --     "attempt to call a non-function object" (моментный API возвращает не
+  --     обычный промис, а объект, привязанный к текущему стеку корутины).
+  --  Единственный рабочий паттерн — точно такой же, как в dateHandler.calcOneCounter
+  --  (расчёты там проходят без ошибок): прямой вызов внутри тела async-корутины:
+  --     local x = await(moments.getAverage(opts))
+  --  Ошибки обрабатываются :catch() на уровне всего runOnce; при падении одного
+  --  окна остальные окна этого счётера в этом цикле пропускаются, но следующий
+  --  цикл (через POLL_MS) повторит попытку.
   function self.runOnce()
     return async(function()
-    logger.infoF(LOG_TAG, "runOnce START")  -- или print
+      logger.infoF(cfg.id or "flow_meter_agg", "runOnce START")
       local now = time.now()
       local values = {}
+
       for _, w in ipairs(WINDOWS) do
-        local avg, mx = queryWindow(cfg.flowRateTag, now, w.ms)
-        if avg ~= nil and w.avg then values[#values+1] = { name = w.avg, value = avg, quality = GOOD_QUALITY } end
-        if mx  ~= nil and w.max then values[#values+1] = { name = w.max, value = mx,  quality = GOOD_QUALITY } end
+        local opts = { channelName = cfg.flowRateTag, start = now - w.ms, ending = now }
+
+        local avg  = await(moments.getAverage(opts))
+        local maxV = await(moments.getMax(opts))
+
+        if avg ~= nil and w.avg then
+          values[#values + 1] = { name = w.avg, value = avg, quality = GOOD_QUALITY }
+        else
+          logger.warnF(cfg.id or "flow_meter_agg", "no avg data (%s, %dмс)",
+            tostring(cfg.flowRateTag), w.ms)
+        end
+        if maxV ~= nil and w.max then
+          values[#values + 1] = { name = w.max, value = maxV, quality = GOOD_QUALITY }
+        else
+          logger.warnF(cfg.id or "flow_meter_agg", "no max data (%s, %dмс)",
+            tostring(cfg.flowRateTag), w.ms)
+        end
       end
 
       if #values > 0 then
-        pcall(function() await(tagApi.writeMany({ values = values })) end)
+        await(tagApi.writeMany({ values = values }))
+        logger.infoF(cfg.id or "flow_meter_agg", "runOnce OK: wrote %d tag(s)", #values)
+      else
+        logger.warnF(cfg.id or "flow_meter_agg", "runOnce: nothing to write")
+      end
+    end):catch(function(err)
+      -- Страховка: ошибки отмены контекста при горячей перезагрузке не должны
+      -- уходить в SDK-лог ("utils.lua:16: context canceled") без тега скрипта.
+      local msg = tostring(err)
+      if msg:find("context canceled", 1, true) then
+        logger.warnF(cfg.id or "flow_meter_agg", "runOnce: отменено перезагрузкой")
+      else
+        logger.warnF(cfg.id or "flow_meter_agg", "runOnce error: %s", msg)
       end
     end)
   end
