@@ -93,17 +93,27 @@ local function writeGeneral()
   --logger.infoF(LOG_TAG, "write %s = %s", TARGET_TAG, tostring(general))
 
   async(function()
-    local ok, err = pcall(function()
-      await(tagApi.writeMany({
-        values = {
-          { name = TARGET_TAG, value = general, quality = QUALITY_GOOD }
-        }
-      }))
-    end)
-    if not ok then
-     -- logger.errorF(LOG_TAG, "writeMany FAILED for %s: %s", TARGET_TAG, tostring(err))
-    else
+    -- ВАЖНО: await() должен вызываться непосредственно в теле async-корутины.
+    -- Обёртка pcall(function() await(...) end) ломает await ("attempt to call
+    -- a non-function object"), поэтому защищаем сам вызов writeMany через
+    -- pcall(tagApi.writeMany, ...), а await() оставляем в теле корутины.
+    local ok, wp = pcall(tagApi.writeMany, {
+      values = {
+        { name = TARGET_TAG, value = general, quality = QUALITY_GOOD }
+      }
+    })
+    if ok then
+      await(wp)
+    end
+    --if not ok then
+     -- logger.errorF(LOG_TAG, "writeMany FAILED for %s: %s", TARGET_TAG, tostring(wp))
+    --else
      -- logger.infoF(LOG_TAG, "writeMany OK: %s = %s", TARGET_TAG, tostring(general))
+    --end
+  end):catch(function(err)
+    local msg = tostring(err)
+    if not msg:find("context canceled", 1, true) then
+      logger.warnF(LOG_TAG, "writeGeneral error: %s", msg)
     end
   end)
 end
