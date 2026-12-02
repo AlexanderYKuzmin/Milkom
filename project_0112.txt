@@ -1209,7 +1209,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -2265,7 +2265,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -3321,7 +3321,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -4377,7 +4377,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -5433,7 +5433,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -6489,7 +6489,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -7545,7 +7545,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -8601,7 +8601,7 @@
 										},
 										"scale": {
 											"alarmDelay": 0,
-											"discreteOnAlarm": true,
+											"discreteOnAlarm": false,
 											"discreteOffAlarm": false,
 											"highScale": 100,
 											"lowScale": 0,
@@ -8626,12 +8626,12 @@
 					"children": [
 						{
 							"type": "tag",
-							"name": "Показать_трассу_общ",
+							"name": "Тв_Показать_трассу_общ",
 							"passport": {
 								"passportID": 760,
-								"name": "Показать_трассу_общ",
+								"name": "Тв_Показать_трассу_общ",
 								"comment": "",
-								"fractionDigits": 2,
+								"fractionDigits": 0,
 								"modifierIn": "",
 								"modifierOut": "",
 								"sourceType": "virtual",
@@ -8648,7 +8648,7 @@
 								},
 								"scale": {
 									"alarmDelay": 0,
-									"discreteOnAlarm": true,
+									"discreteOnAlarm": false,
 									"discreteOffAlarm": false,
 									"highScale": 100,
 									"lowScale": 0,
