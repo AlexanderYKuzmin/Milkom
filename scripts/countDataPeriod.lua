@@ -65,47 +65,26 @@ function M.countDataPeriod(params)
       ending = tEnd,
     }
 
+    -- ВАЖНО (проверено на SimpLight 5.0): await() нельзя оборачивать во
+    -- вложенную функцию pcall(function() ... await(...) end) — это ломает
+    -- резолв корутины ("attempt to call a non-function object").
+    -- Единственный рабочий паттерн — прямой await() в теле async-корутины
+    -- (как в dateHandler.calcOneCounter). Ошибки ловятся :catch() ниже.
+
     -- ---- avg ----
-    local avg
-    do
-      logger.infoF(LOG_TAG, "reading average for %s", source)
-      local ok, err = pcall(function()
-        avg = await(momentApi.getAverage(optsFlow))
-      end)
-      if not ok then
-        logger.warnF(LOG_TAG, "getAverage failed for %s: %s", source, tostring(err))
-        avg = nil
-      end
-      logger.infoF(LOG_TAG, "getAverage -> %s", tostring(avg))
-    end
+    logger.infoF(LOG_TAG, "reading average for %s", source)
+    local avg = await(momentApi.getAverage(optsFlow))
+    logger.infoF(LOG_TAG, "getAverage -> %s", tostring(avg))
 
     -- ---- max ----
-    local max
-    do
-      logger.infoF(LOG_TAG, "reading max for %s", source)
-      local ok, err = pcall(function()
-        max = await(momentApi.getMax(optsFlow))
-      end)
-      if not ok then
-        logger.warnF(LOG_TAG, "getMax failed for %s: %s", source, tostring(err))
-        max = nil
-      end
-      logger.infoF(LOG_TAG, "getMax -> %s", tostring(max))
-    end
+    logger.infoF(LOG_TAG, "reading max for %s", source)
+    local max = await(momentApi.getMax(optsFlow))
+    logger.infoF(LOG_TAG, "getMax -> %s", tostring(max))
 
     -- ---- min ----
-    local min
-    do
-      logger.infoF(LOG_TAG, "reading min for %s", source)
-      local ok, err = pcall(function()
-        min = await(momentApi.getMin(optsFlow))
-      end)
-      if not ok then
-        logger.warnF(LOG_TAG, "getMin failed for %s: %s", source, tostring(err))
-        min = nil
-      end
-      logger.infoF(LOG_TAG, "getMin -> %s", tostring(min))
-    end
+    logger.infoF(LOG_TAG, "reading min for %s", source)
+    local min = await(momentApi.getMin(optsFlow))
+    logger.infoF(LOG_TAG, "getMin -> %s", tostring(min))
 
     local result = { avg = avg, max = max, min = min }
 
@@ -126,30 +105,11 @@ function M.countDataPeriod(params)
 
       logger.infoF(LOG_TAG, "reading min/max volume for %s", params.volumeSource)
 
-      local vMin, vMax
-      do
-        local ok, err = pcall(function()
-          vMin = await(momentApi.getMin(optsVol))
-        end)
-        if not ok then
-          logger.warnF(LOG_TAG, "getMin(volume) failed for %s: %s",
-            params.volumeSource, tostring(err))
-          vMin = nil
-        end
-        logger.infoF(LOG_TAG, "getMin(volume) -> %s", tostring(vMin))
-      end
+      local vMin = await(momentApi.getMin(optsVol))
+      logger.infoF(LOG_TAG, "getMin(volume) -> %s", tostring(vMin))
 
-      do
-        local ok, err = pcall(function()
-          vMax = await(momentApi.getMax(optsVol))
-        end)
-        if not ok then
-          logger.warnF(LOG_TAG, "getMax(volume) failed for %s: %s",
-            params.volumeSource, tostring(err))
-          vMax = nil
-        end
-        logger.infoF(LOG_TAG, "getMax(volume) -> %s", tostring(vMax))
-      end
+      local vMax = await(momentApi.getMax(optsVol))
+      logger.infoF(LOG_TAG, "getMax(volume) -> %s", tostring(vMax))
 
       if vMin == nil or vMax == nil then
         logger.warnF(LOG_TAG, "no archive data for volume: %s", params.volumeSource)
@@ -187,14 +147,8 @@ function M.countDataPeriod(params)
       #values, tostring(avg), tostring(max), tostring(min), tostring(consumption))
 
     if #values > 0 then
-      local ok, err = pcall(function()
-        await(tagApi.writeMany({ values = values }))
-      end)
-      if not ok then
-        logger.warnF(LOG_TAG, "writeMany failed: %s", tostring(err))
-      else
-        logger.infoF(LOG_TAG, "writeMany OK: %d tag(s)", #values)
-      end
+      await(tagApi.writeMany({ values = values }))
+      logger.infoF(LOG_TAG, "writeMany OK: %d tag(s)", #values)
     else
       logger.warnF(LOG_TAG, "nothing to write (all results nil)")
     end

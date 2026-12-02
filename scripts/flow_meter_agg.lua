@@ -38,13 +38,20 @@ function M.new(cfg)
   -- ("context canceled"). Вызов должен быть внутри async-корутины и обязательно
   -- через await().
   --
-  -- КЛЮЧЕВОЕ: все await() должны выполняться НЕПОСРЕДСТВЕННО в теле основной
-  -- async-корутины. Если обернуть await() во вложенную обычную функцию
-  -- (pcall(function() ... await(...) ... end)), то await() оказывается на новом
-  -- Lua-стеке внутри чужого фрейма и SimpLight не может его резолвить —
-  -- ошибка "attempt to call a non-function object". Именно поэтому здесь нет
-  -- вспомогательной функции queryWindow: весь запрос окна расписан линейно
-  -- внутри async(...), так же как в dateHandler.calcOneCounter (там ошибок нет).
+  -- КЛЮЧЕВОЕ (проверено на логах SimpLight 5.0):
+  --  1) Нельзя оборачивать await() во вложенную ФУНКЦИЮ (pcall(function()
+  --     await(...) end)) — await теряется на чужом фрейме Lua-стека:
+  --     "attempt to call a non-function object".
+  --  2) Нельзя вызывать moments.* через pcall(moments.getAverage, opts) с
+  --     последующим await(result) в основном теле — этот вариант тоже даёт
+  --     "attempt to call a non-function object" (моментный API возвращает не
+  --     обычный промис, а объект, привязанный к текущему стеку корутины).
+  --  Единственный рабочий паттерн — точно такой же, как в dateHandler.calcOneCounter
+  --  (расчёты там проходят без ошибок): прямой вызов внутри тела async-корутины:
+  --     local x = await(moments.getAverage(opts))
+  --  Ошибки обрабатываются :catch() на уровне всего runOnce; при падении одного
+  --  окна остальные окна этого счётера в этом цикле пропускаются, но следующий
+  --  цикл (через POLL_MS) повторит попытку.
   function self.runOnce()
     return async(function()
       logger.infoF(cfg.id or "flow_meter_agg", "runOnce START")
@@ -54,39 +61,28 @@ function M.new(cfg)
       for _, w in ipairs(WINDOWS) do
         local opts = { channelName = cfg.flowRateTag, start = now - w.ms, ending = now }
 
-        -- getAverage: сам вызов moments.getAverage(opts) защищён pcall,
-        -- а await() выполняется уже в теле основной корутины.
-        local okA, avgOrErr = pcall(moments.getAverage, opts)
-        if okA then
-          local avg = await(avgOrErr)
-          if avg ~= nil and w.avg then
-            values[#values + 1] = { name = w.avg, value = avg, quality = GOOD_QUALITY }
-          end
-        else
-          logger.warnF(cfg.id or "flow_meter_agg", "getAverage(%s, %dмс) failed: %s",
-            tostring(cfg.flowRateTag), w.ms, tostring(avgOrErr))
-        end
+        local avg  = await(moments.getAverage(opts))
+        local maxV = await(moments.getMax(opts))
 
-        -- getMax: аналогично
-        local okM, maxOrErr = pcall(moments.getMax, opts)
-        if okM then
-          local mx = await(maxOrErr)
-          if mx ~= nil and w.max then
-            values[#values + 1] = { name = w.max, value = mx, quality = GOOD_QUALITY }
-          end
+        if avg ~= nil and w.avg then
+          values[#values + 1] = { name = w.avg, value = avg, quality = GOOD_QUALITY }
         else
-          logger.warnF(cfg.id or "flow_meter_agg", "getMax(%s, %dмс) failed: %s",
-            tostring(cfg.flowRateTag), w.ms, tostring(maxOrErr))
+          logger.warnF(cfg.id or "flow_meter_agg", "no avg data (%s, %dмс)",
+            tostring(cfg.flowRateTag), w.ms)
+        end
+        if maxV ~= nil and w.max then
+          values[#values + 1] = { name = w.max, value = maxV, quality = GOOD_QUALITY }
+        else
+          logger.warnF(cfg.id or "flow_meter_agg", "no max data (%s, %dмс)",
+            tostring(cfg.flowRateTag), w.ms)
         end
       end
 
       if #values > 0 then
-        local okW, writePromise = pcall(tagApi.writeMany, { values = values })
-        if okW then
-          await(writePromise)
-        else
-          logger.warnF(cfg.id or "flow_meter_agg", "writeMany failed: %s", tostring(writePromise))
-        end
+        await(tagApi.writeMany({ values = values }))
+        logger.infoF(cfg.id or "flow_meter_agg", "runOnce OK: wrote %d tag(s)", #values)
+      else
+        logger.warnF(cfg.id or "flow_meter_agg", "runOnce: nothing to write")
       end
     end):catch(function(err)
       -- Страховка: ошибки отмены контекста при горячей перезагрузке не должны

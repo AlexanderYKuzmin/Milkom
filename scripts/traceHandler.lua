@@ -93,23 +93,17 @@ local function writeGeneral()
   --logger.infoF(LOG_TAG, "write %s = %s", TARGET_TAG, tostring(general))
 
   async(function()
-    -- ВАЖНО: await() должен вызываться непосредственно в теле async-корутины.
-    -- Обёртка pcall(function() await(...) end) ломает await ("attempt to call
-    -- a non-function object"), поэтому защищаем сам вызов writeMany через
-    -- pcall(tagApi.writeMany, ...), а await() оставляем в теле корутины.
-    local ok, wp = pcall(tagApi.writeMany, {
+    -- ВАЖНО (проверено на SimpLight 5.0): await() нельзя ни оборачивать во
+    -- вложенную функцию (pcall(function() await(...) end)), ни отрывать от
+    -- вызова (local p = tagApi.writeMany(...); await(p)) — оба варианта дают
+    -- "attempt to call a non-function object". Рабочий паттерн — прямой
+    -- await(<async-вызов>) в теле корутины; ошибки ловятся :catch() ниже.
+    await(tagApi.writeMany({
       values = {
         { name = TARGET_TAG, value = general, quality = QUALITY_GOOD }
       }
-    })
-    if ok then
-      await(wp)
-    end
-    --if not ok then
-     -- logger.errorF(LOG_TAG, "writeMany FAILED for %s: %s", TARGET_TAG, tostring(wp))
-    --else
-     -- logger.infoF(LOG_TAG, "writeMany OK: %s = %s", TARGET_TAG, tostring(general))
-    --end
+    }))
+    --logger.infoF(LOG_TAG, "writeMany OK: %s = %s", TARGET_TAG, tostring(general))
   end):catch(function(err)
     local msg = tostring(err)
     if not msg:find("context canceled", 1, true) then
