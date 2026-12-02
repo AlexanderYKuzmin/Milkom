@@ -32,18 +32,31 @@ function M.new(cfg)
     { avg = cfg.avg.year,  max = cfg.max.year,  ms = 365 * 24 * MS_PER_HOUR },
   }
 
+  -- ВАЖНО: moments.* в SimpLight — асинхронные функции. Их нельзя вызывать
+  -- через "return moments.getX(opts)" без await: возвращается промис (таблица),
+  -- который затем пишется в тег / приводит к отмене контекста ("context canceled").
+  -- Вызов должен быть внутри async-корутины и обязательно через await().
   local function queryWindow(tagName, now, windowMs)
     local opts = { channelName = tagName, start = now - windowMs, ending = now }
     local avg, mx
-    local ok
-    ok, avg = pcall(function() return moments.getAverage(opts) end); if not ok then avg = nil end
-    ok, mx  = pcall(function() return moments.getMax(opts) end);     if not ok then mx  = nil end
+    local ok, errOrVal = pcall(function() avg = await(moments.getAverage(opts)) end)
+    if not ok then
+      avg = nil
+      logger.warnF(cfg.id or "flow_meter_agg", "getAverage(%s, %dмс) failed: %s",
+        tostring(tagName), windowMs, tostring(errOrVal))
+    end
+    ok, errOrVal = pcall(function() mx = await(moments.getMax(opts)) end)
+    if not ok then
+      mx = nil
+      logger.warnF(cfg.id or "flow_meter_agg", "getMax(%s, %dмс) failed: %s",
+        tostring(tagName), windowMs, tostring(errOrVal))
+    end
     return avg, mx
   end
 
   function self.runOnce()
     return async(function()
-    logger.infoF(LOG_TAG, "runOnce START")  -- или print
+      logger.infoF(cfg.id or "flow_meter_agg", "runOnce START")
       local now = time.now()
       local values = {}
       for _, w in ipairs(WINDOWS) do
@@ -53,7 +66,10 @@ function M.new(cfg)
       end
 
       if #values > 0 then
-        pcall(function() await(tagApi.writeMany({ values = values })) end)
+        local ok, err = pcall(function() await(tagApi.writeMany({ values = values })) end)
+        if not ok then
+          logger.warnF(cfg.id or "flow_meter_agg", "writeMany failed: %s", tostring(err))
+        end
       end
     end)
   end
