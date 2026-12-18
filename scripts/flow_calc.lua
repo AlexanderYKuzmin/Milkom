@@ -21,6 +21,11 @@
 -- Результаты пишутся в виртуальные теги:
 --   N_Расход         — расход, м3/ч (совпадает с cfg.flowRateTag)
 --   N_Расход_Статус  — строковый статус: OK | WARMUP | RESET | NO_DATA
+--   N_Состояние      — integer-маска состояния расходомера (биты читаются SCADA):
+--       бит 0 (вес 1)  — работа:    расход > 0
+--       бит 1 (вес 2)  — перерасход: N_Расход >= N_Уставка (виртуальный тег уставки;
+--                       если уставка не задана — берётся modbus-тег cfg.setpointTag)
+--       остальные биты сохраняются из исходного тега Sco_Состояние контроллера
 --
 -- Стилистика async/await — как в dateHandler.lua / countDataPeriod.lua
 -- (SimpLight 5.0): прямой await() внутри тела async-корутины, без обёрток.
@@ -29,6 +34,32 @@ local async     = require("async")
 local tagApi    = require("simplight.api.channels")
 local momentApi = require("moments")
 local logger    = require("logger")
+
+-- Битовые операции: штатный SimpLight-модуль, фолбэк на чистый Lua 5.1
+local ok_bit, bitop = pcall(require, "bitop")
+if not ok_bit then
+  local has_b, b = pcall(require, "bit")
+  bitop = has_b and b or {
+    band = function(x, y)
+      local r, m = 0, 1
+      x, y = math.floor(x), math.floor(y)
+      while x > 0 and y > 0 do
+        if (x % 2) ~= (y % 2) then r = r + m end
+        x, y, m = math.floor(x / 2), math.floor(y / 2), m * 2
+      end
+      return r
+    end,
+    bor = function(x, y)
+      local r, m = 0, 1
+      x, y = math.floor(x), math.floor(y)
+      while x > 0 or y > 0 do
+        if (x % 2) ~= 0 or (y % 2) ~= 0 then r = r + m end
+        x, y, m = math.floor(x / 2), math.floor(y / 2), m * 2
+      end
+      return r
+    end,
+  }
+end
 
 local M = {}
 
@@ -49,6 +80,22 @@ local ST_NO_DATA = "NO_DATA"
 -- Конфигурация расходомеров: id, readingTag (modbus *_Объем), flowRateTag ("N_Расход")
 local flowConfig = require("flow_meters_config")
 
+-- Биты маски N_Состояние (integer; SCADA читает биты через getBit)
+local BIT_WORK      = 1   -- бит 0: расходомер работает (расход > 0)
+local BIT_OVERFLOW  = 2   -- бит 1: перерасход (N_Расход >= N_Уставка)
+local LOW_BITS_MASK = bitop.bor(BIT_WORK, BIT_OVERFLOW)  -- 0x3
+
+--- Побитовое И для неположительных чисел (двухкомплементная маска ~LOW_BITS)
+local function bandI(x, y)
+  if x >= 0 and y >= 0 then return bitop.band(x, y) end
+  local r, m = 0, 1
+  for _ = 1, 32 do
+    if (math.floor(x / m) % 2) ~= 0 and (math.floor(y / m) % 2) ~= 0 then r = r + m end
+    m = m * 2
+  end
+  return r
+end
+
 -- ==== Состояние по расходомерам ====
 -- m.queue  — буфер точек { t = <мс>, v = <м3> } (старые в начале)
 -- m.head   — индекс первой (самой старой) валидной точки
@@ -59,16 +106,20 @@ local meters = {}
 for i, cfg in ipairs(flowConfig) do
   local n = tonumber(cfg.id:match("(%d+)$")) or i
   meters[#meters + 1] = {
-    idx       = i,
-    n         = n,
-    id        = cfg.id,
-    volumeTag = cfg.readingTag,                        -- "...Reg_R.SCo_Объем", м3
-    flowTag   = cfg.flowRateTag or (n .. "_Расход"),   -- виртуальный приёмник
-    statusTag = cfg.statusTag or (n .. "_Расход_Статус"),
-    queue     = {},
-    head      = 1,
-    count     = 0,
-    status    = nil,
+    idx         = i,
+    n           = n,
+    id          = cfg.id,
+    volumeTag   = cfg.readingTag,                        -- "...Reg_R.SCo_Объем", м3
+    flowTag     = cfg.flowRateTag or (n .. "_Расход"),   -- виртуальный приёмник
+    statusTag   = cfg.statusTag or (n .. "_Расход_Статус"),
+    stateTag    = cfg.stateTag or (n .. "_Состояние"),   -- вирт. integer-маска состояния
+    scadaStateTag = cfg.scadaStateTag                    -- modbus "...Sco_Состояние"
+      or (cfg.readingTag:gsub("_Объем$", "_Состояние")),
+    setpointTag = cfg.setpointTag or (n .. "_Уставка"),  -- виртуальный тег уставки
+    queue       = {},
+    head        = 1,
+    count       = 0,
+    status      = nil,
   }
 end
 
@@ -138,6 +189,40 @@ local function setStatus(m, st)
   end
 end
 
+-- ==== Маска состояния N_Состояние (integer) ====
+-- Биты 0-1 формируются по расчётному расходу:
+--   бит 0 — работа (flow > 0), бит 1 — перерасход (flow >= уставка).
+-- Остальные биты сохраняются из исходного тега Sco_Состояние контроллера.
+-- Логируем смену интересующих нас младших битов (аналогично stateHandling.lua).
+local function buildStateMask(m, flow)
+  local base = bandI(m.scadaState or 0, bitop.bnot(LOW_BITS_MASK))
+  local bits = 0
+  if flow > 0 then bits = bitop.bor(bits, BIT_WORK) end
+  local sp = m.setpoint
+  -- Перерасход: расход >= уставки; уставка <= 0 (не задана/обнулённая виртуальная
+  -- N_Уставка) не считается — иначе любой ненулевой расход давал бы тревогу.
+  if sp ~= nil and sp > 0 and flow >= sp then bits = bitop.bor(bits, BIT_OVERFLOW) end
+  local mask = bitop.bor(base, bits)
+
+  if m.lastStateBits == nil then
+    m.lastStateBits = bits
+  elseif m.lastStateBits ~= bits then
+    if bitop.band(bits, BIT_OVERFLOW) ~= 0 then
+      logger.warnF(LOG_TAG, "%s: ПЕРЕРАСХОД: %s м3/ч >= уставка %s",
+        m.id, tostring(flow), tostring(sp))
+    elseif bitop.band(m.lastStateBits, BIT_OVERFLOW) ~= 0 then
+      logger.infoF(LOG_TAG, "%s: расход в норме (< уставка)", m.id)
+    end
+    if bitop.band(bits, BIT_WORK) ~= 0 and bitop.band(m.lastStateBits, BIT_WORK) == 0 then
+      logger.infoF(LOG_TAG, "%s: расходомер работает (расход %s м3/ч)", m.id, tostring(flow))
+    elseif bitop.band(bits, BIT_WORK) == 0 and bitop.band(m.lastStateBits, BIT_WORK) ~= 0 then
+      logger.infoF(LOG_TAG, "%s: расходомер остановлен (расход 0)", m.id)
+    end
+    m.lastStateBits = bits
+  end
+  return mask
+end
+
 -- ==== Один проход расчёта по всем расходомерам ====
 -- ВАЖНО (проверено на SimpLight 5.0): moments.* и tagApi.writeMany —
 -- асинхронные; вызывать только через await() прямо в теле async-корутины.
@@ -188,7 +273,42 @@ local function tickOnce()
       end
     end
 
-    -- 2) Фолбэк: если история недоступна — читаем live-значения тегов объёма
+    -- 2) Читаем live-значения: исходное состояние контроллера (Sco_Состояние)
+    --    и уставки (N_Уставка — виртуальные теги, могут ещё не существовать).
+    --    Ошибки чтения не фатальны: bits 0-1 считаются по расходу, уставка = nil.
+    local auxNames = {}
+    local auxIndex = {}   -- name -> { meters... }
+    for _, m in ipairs(meters) do
+      for _, nm in ipairs({ m.scadaStateTag, m.setpointTag }) do
+        if not auxIndex[nm] then
+          auxIndex[nm] = {}
+          auxNames[#auxNames + 1] = nm
+        end
+        table.insert(auxIndex[nm], m)
+      end
+    end
+    local okAux, auxRes = pcall(function()
+      return await(tagApi.readMany(auxNames))
+    end)
+    if okAux and type(auxRes) == "table" then
+      for i, nm in ipairs(auxNames) do
+        local r = auxRes[i]
+        local v = r and toNum(r.value)
+        if v ~= nil then
+          for _, m in ipairs(auxIndex[nm]) do
+            if nm == m.scadaStateTag then
+              m.scadaState = math.floor(v)
+            else
+              m.setpoint = v
+            end
+          end
+        end
+      end
+    else
+      logger.warn(LOG_TAG, "readMany(состояние/уставка) failed")
+    end
+
+    -- 3) Фолбэк: если история недоступна — читаем live-значения тегов объёма
     if anyHistFail then
       local names = {}
       for _, m in ipairs(meters) do names[#names + 1] = m.volumeTag end
@@ -209,7 +329,7 @@ local function tickOnce()
       end
     end
 
-    -- 3) Скользящее окно + расчёт расхода по каждому расходомеру
+    -- 4) Скользящее окно + расчёт расхода по каждому расходомеру
     local values = {}
     for _, m in ipairs(meters) do
       local flow, st
@@ -265,11 +385,14 @@ local function tickOnce()
       flow = math.floor(flow * 1000 + 0.5) / 1000
 
       setStatus(m, st)
-      values[#values + 1] = { name = m.flowTag,   value = flow, quality = GOOD_QUALITY }
-      values[#values + 1] = { name = m.statusTag, value = st,   quality = GOOD_QUALITY }
+      -- Маска состояния N_Состояние: бит 0 — работа, бит 1 — перерасход
+      local stateMask = buildStateMask(m, flow)
+      values[#values + 1] = { name = m.flowTag,   value = flow,      quality = GOOD_QUALITY }
+      values[#values + 1] = { name = m.statusTag, value = st,        quality = GOOD_QUALITY }
+      values[#values + 1] = { name = m.stateTag,  value = stateMask, quality = GOOD_QUALITY }
     end
 
-    -- 4) Запись результатов одним writeMany
+    -- 5) Запись результатов одним writeMany
     if #values > 0 then
       local ok, err = pcall(function()
         await(tagApi.writeMany({ values = values }))
