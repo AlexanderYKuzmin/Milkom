@@ -54,6 +54,29 @@ package.loaded["logger"] = {
 }
 package.loaded["async"] = _G.async
 
+-- Мок bitop (SimpLight) — простые беззнаковые побитовые операции
+package.loaded["bitop"] = {
+  band = function(x, y)
+    local r, m = 0, 1
+    x, y = math.floor(x), math.floor(y)
+    while x > 0 and y > 0 do
+      if (x % 2) ~= (y % 2) then r = r + m end
+      x, y, m = math.floor(x / 2), math.floor(y / 2), m * 2
+    end
+    return r
+  end,
+  bor = function(x, y)
+    local r, m = 0, 1
+    x, y = math.floor(x), math.floor(y)
+    while x > 0 or y > 0 do
+      if (x % 2) ~= 0 or (y % 2) ~= 0 then r = r + m end
+      x, y, m = math.floor(x / 2), math.floor(y / 2), m * 2
+    end
+    return r
+  end,
+  bnot = function(x) return -x - 1 end,
+}
+
 local T = BASE
 _G.time = { now = function() return T end }
 _G.setInterval = function() return 1 end
@@ -150,6 +173,50 @@ liveValues = { [V1] = 10.25 }
 T = BASE + 360000
 fc._tickOnce(); resumeAll()
 check("fallback live -> 0.25/60s = 15 m3/h, OK", m1.status == "OK" and math.abs(written["1_Расход"] - 15) < 1e-9)
+
+-- 8) Тег N_Состояние: бит 0 (работа) при flow > 0, без уставки бит 1 = 0
+local S1 = "Тв_цех.FM-1.Reg_R.Sco_Состояние"
+check("state tag name", m1.stateTag == "1_Состояние")
+check("scada state tag", m1.scadaStateTag == S1)
+check("setpoint tag is virtual N_Уставка", m1.setpointTag == "1_Уставка")
+check("bit0 work set when flow>0", written["1_Состояние"] ~= nil
+  and bit.band(written["1_Состояние"], 1) == 1)
+check("bit1 overflow clear w/o setpoint", bit.band(written["1_Состояние"], 2) == 0)
+
+-- 9) Уставка задана (виртуальный тег 1_Уставка): перерасход flow >= уставка
+history = { [V1] = {
+  { value = 10.25, timestamp = BASE + 360000 },
+  { value = 10.45, timestamp = BASE + 420000 },   -- 0.2 м3 / 60 с = 12 м3/ч
+} }
+liveValues = { [V1] = 10.45, [S1] = 0x0C, ["1_Уставка"] = 12 }  -- старшие биты 1100b
+T = BASE + 420000
+fc._tickOnce(); resumeAll()
+check("flow = 12 m3/h", math.abs(written["1_Расход"] - 12) < 1e-9)
+check("overflow bit set at flow>=уставка", bit.band(written["1_Состояние"], 2) == 2)
+check("work bit still set", bit.band(written["1_Состояние"], 1) == 1)
+check("high bits preserved from Sco_Состояние", bit.band(written["1_Состояние"], 0x0C) == 0x0C)
+
+-- 10) Расход ниже уставки -> бит 1 сброшен
+history = { [V1] = {
+  { value = 10.45, timestamp = BASE + 420000 },
+  { value = 10.55, timestamp = BASE + 480000 },   -- 6 м3/ч < 12
+} }
+liveValues = { [V1] = 10.55, [S1] = 0x0C, ["1_Уставка"] = 12 }
+T = BASE + 480000
+fc._tickOnce(); resumeAll()
+check("below setpoint -> overflow cleared", bit.band(written["1_Состояние"], 2) == 0)
+check("below setpoint -> work bit kept", bit.band(written["1_Состояние"], 1) == 1)
+
+-- 11) Простой: flow = 0 -> оба бита 0, старшие сохранены
+history = { [V1] = {
+  { value = 10.55, timestamp = BASE + 480000 },
+  { value = 10.55, timestamp = BASE + 540000 },
+} }
+liveValues = { [V1] = 10.55, [S1] = 0x0D, ["1_Уставка"] = 12 }
+T = BASE + 540000
+fc._tickOnce(); resumeAll()
+check("idle -> low bits 0", bit.band(written["1_Состояние"], 3) == 0)
+check("idle -> high bits kept", written["1_Состояние"] == 0x0C)
 
 print(fails == 0 and "ALL TESTS PASSED" or (fails .. " TESTS FAILED"))
 os.exit(fails == 0 and 0 or 1)
