@@ -241,7 +241,7 @@ function M.new(cfg)
         if not histWarned then
           histWarned = true
           logger.warnF(logTag, "API истории недоступен — окно наберётся штатными " ..
-            "вызовами за %d сек", WINDOW_MS // 1000)
+            "вызовами за %d сек", math.floor(WINDOW_MS / 1000))
         end
         return false
       end
