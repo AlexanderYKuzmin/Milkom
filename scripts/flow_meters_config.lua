@@ -13,7 +13,7 @@ return {
   {
     id          = "FM-1",
     readingTag  = "Тв_цех.FM-1.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-1.Reg_R.SCo_Расход",
+    flowRateTag = "1_Расход",
     avg = {
       hour  = "1_Ср_расх_Час",
       day   = "1_Ср_расх_Cутки",
@@ -30,7 +30,7 @@ return {
   {
     id          = "FM-2",
     readingTag  = "Тв_цех.FM-2.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-2.Reg_R.SCo_Расход",
+    flowRateTag = "2_Расход",
     avg = {
       hour  = "2_Ср_расх_Час",
       day   = "2_Ср_расх_Cутки",
@@ -47,7 +47,7 @@ return {
   {
     id          = "FM-3",
     readingTag  = "Тв_цех.FM-3.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-3.Reg_R.SCo_Расход",
+    flowRateTag = "3_Расход",
     avg = {
       hour  = "3_Ср_расх_Час",
       day   = "3_Ср_расх_Cутки",
@@ -64,7 +64,7 @@ return {
   {
     id          = "FM-4",
     readingTag  = "Тв_цех.FM-4.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-4.Reg_R.SCo_Расход",
+    flowRateTag = "4_Расход",
     avg = {
       hour  = "4_Ср_расх_Час",
       day   = "4_Ср_расх_Cутки",
@@ -81,7 +81,7 @@ return {
   {
     id          = "FM-5",
     readingTag  = "Тв_цех.FM-5.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-5.Reg_R.SCo_Расход",
+    flowRateTag = "5_Расход",
     avg = {
       hour  = "5_Ср_расх_Час",
       day   = "5_Ср_расх_Cутки",
@@ -98,7 +98,7 @@ return {
   {
     id          = "FM-6",
     readingTag  = "Тв_цех.FM-6.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-6.Reg_R.SCo_Расход",
+    flowRateTag = "6_Расход",
     avg = {
       hour  = "6_Ср_расх_Час",
       day   = "6_Ср_расх_Cутки",
@@ -115,7 +115,7 @@ return {
   {
     id          = "FM-7",
     readingTag  = "Тв_цех.FM-7.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-7.Reg_R.SCo_Расход",
+    flowRateTag = "7_Расход",
     avg = {
       hour  = "7_Ср_расх_Час",
       day   = "7_Ср_расх_Cутки",
@@ -132,7 +132,7 @@ return {
   {
     id          = "FM-22",
     readingTag  = "Тв_цех.FM-22.Reg_R.SCo_Объем",
-    flowRateTag = "Тв_цех.FM-22.Reg_R.SCo_Расход",
+    flowRateTag = "22_Расход",
     avg = {
       hour  = "22_Ср_расх_Час",
       day   = "22_Ср_расх_Cутки",
@@ -149,7 +149,7 @@ return {
   {
     id          = "FM-8",
     readingTag  = "Цех_СП_Норм.FM-8.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-8.Reg_R.SCo_Расход",
+    flowRateTag = "8_Расход",
     avg = {
       hour  = "8_Ср_расх_Час",
       day   = "8_Ср_расх_Cутки",
@@ -166,7 +166,7 @@ return {
   {
     id          = "FM-9",
     readingTag  = "Цех_СП_Норм.FM-9.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-9.Reg_R.SCo_Расход",
+    flowRateTag = "9_Расход",
     avg = {
       hour  = "9_Ср_расх_Час",
       day   = "9_Ср_расх_Cутки",
@@ -183,7 +183,7 @@ return {
   {
     id          = "FM-10",
     readingTag  = "Цех_СП_Норм.FM-10.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-10.Reg_R.SCo_Расход",
+    flowRateTag = "10_Расход",
     avg = {
       hour  = "10_Ср_расх_Час",
       day   = "10_Ср_расх_Cутки",
@@ -200,7 +200,7 @@ return {
   {
     id          = "FM-11",
     readingTag  = "Цех_СП_Норм.FM-11.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-11.Reg_R.SCo_Расход",
+    flowRateTag = "11_Расход",
     avg = {
       hour  = "11_Ср_расх_Час",
       day   = "11_Ср_расх_Cутки",
@@ -217,7 +217,7 @@ return {
   {
     id          = "FM-12",
     readingTag  = "Цех_СП_Норм.FM-12.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-12.Reg_R.SCo_Расход",
+    flowRateTag = "12_Расход",
     avg = {
       hour  = "12_Ср_расх_Час",
       day   = "12_Ср_расх_Cутки",
@@ -234,7 +234,7 @@ return {
   {
     id          = "FM-13",
     readingTag  = "Цех_СП_Норм.FM-13.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-13.Reg_R.SCo_Расход",
+    flowRateTag = "13_Расход",
     avg = {
       hour  = "13_Ср_расх_Час",
       day   = "13_Ср_расх_Cутки",
@@ -251,7 +251,7 @@ return {
   {
     id          = "FM-14",
     readingTag  = "Цех_СП_Норм.FM-14.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-14.Reg_R.SCo_Расход",
+    flowRateTag = "14_Расход",
     avg = {
       hour  = "14_Ср_расх_Час",
       day   = "14_Ср_расх_Cутки",
@@ -268,7 +268,7 @@ return {
   {
     id          = "FM-15",
     readingTag  = "Цех_СП_Норм.FM-15.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-15.Reg_R.SCo_Расход",
+    flowRateTag = "15_Расход",
     avg = {
       hour  = "15_Ср_расх_Час",
       day   = "15_Ср_расх_Cутки",
@@ -285,7 +285,7 @@ return {
   {
     id          = "FM-16",
     readingTag  = "Цех_СП_Норм.FM-16.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-16.Reg_R.SCo_Расход",
+    flowRateTag = "16_Расход",
     avg = {
       hour  = "16_Ср_расх_Час",
       day   = "16_Ср_расх_Cутки",
@@ -302,7 +302,7 @@ return {
   {
     id          = "FM-17",
     readingTag  = "Цех_СП_Норм.FM-17.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-17.Reg_R.SCo_Расход",
+    flowRateTag = "17_Расход",
     avg = {
       hour  = "17_Ср_расх_Час",
       day   = "17_Ср_расх_Cутки",
@@ -319,7 +319,7 @@ return {
   {
     id          = "FM-18",
     readingTag  = "Цех_СП_Норм.FM-18.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-18.Reg_R.SCo_Расход",
+    flowRateTag = "18_Расход",
     avg = {
       hour  = "18_Ср_расх_Час",
       day   = "18_Ср_расх_Cутки",
@@ -336,7 +336,7 @@ return {
   {
     id          = "FM-19",
     readingTag  = "Цех_СП_Норм.FM-19.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-19.Reg_R.SCo_Расход",
+    flowRateTag = "19_Расход",
     avg = {
       hour  = "19_Ср_расх_Час",
       day   = "19_Ср_расх_Cутки",
@@ -353,7 +353,7 @@ return {
   {
     id          = "FM-20",
     readingTag  = "Цех_СП_Норм.FM-20.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-20.Reg_R.SCo_Расход",
+    flowRateTag = "20_Расход",
     avg = {
       hour  = "20_Ср_расх_Час",
       day   = "20_Ср_расх_Cутки",
@@ -370,7 +370,7 @@ return {
   {
     id          = "FM-21",
     readingTag  = "Цех_СП_Норм.FM-21.Reg_R.SCo_Объем",
-    flowRateTag = "Цех_СП_Норм.FM-21.Reg_R.SCo_Расход",
+    flowRateTag = "21_Расход",
     avg = {
       hour  = "21_Ср_расх_Час",
       day   = "21_Ср_расх_Cутки",
