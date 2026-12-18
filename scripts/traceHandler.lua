@@ -1,8 +1,14 @@
 -- traceHandler.lua
 -- Общая трасса: если хотя бы у одного расходомера включён показ трассы,
 -- то общая трасса тоже включена. Иначе — выключена.
--- Читает N_Показать_трассу по всем расходомерам, пишет
--- "Тв_Показать_трассу_общ" (boolean, virtual).
+-- Читает N_Показать_трассу по всем расходомерам (1..22), пишет общие теги:
+--   "Показать_трассу_общ"      — любой из 1..22
+--   "Тв_Показать_трассу_общ"   — любой из 1..7, 22
+--   "СП_Показать_трассу_общ"   — любой из 8..21
+--   "Тр_19_20_21"              — любой из 19,20,21
+--   "Тр_15_16_17"              — любой из 15,16,17
+--   "Тр_13_14"                 — любой из 13,14
+--   "Тр_8_9"                   — любой из 8,9
 local async   = require("async")
 local tagApi  = require("simplight.api.channels")
 local events  = require("simp-events")
@@ -13,34 +19,24 @@ local M = {}
 local LOG_TAG = "traceHandler"
 local QUALITY_GOOD = 0xC0
 
--- Общий тег-приёмник (виртуальный, без группы)
-local TARGET_TAG = "Тв_Показать_трассу_общ"
+-- Общие теги-приёмники (виртуальные, без группы)
+local TARGET_TAGS = {
+    MAIN_COLLECTOR = "Показать_трассу_общ",
+    TVOR_COLLECTOR = "Тв_Показать_трассу_общ",
+    SP_COLLECTOR   = "СП_Показать_трассу_общ",
+    TR_19_20_21    = "Тр_19_20_21",
+    TR_15_16_17    = "Тр_15_16_17",
+    TR_13_14       = "Тр_13_14",
+    TR_8_9         = "Тр_8_9",
+}
 
 -- Номера расходомеров, у которых есть тег "Показать_трассу".
--- Имя тега формируется как "<n>_Показать_трассу" (виртуальный тег, без группы).
+-- Все 22 — обычные независимые входные флаги; скрипт их не пишет.
 local COUNTERS = {
-  { n = 1  },
-  { n = 2  },
-  { n = 3  },
-  { n = 4  },
-  { n = 5  },
-  { n = 6  },
-  { n = 7  },
-  -- { n = 8  },
-  -- { n = 9  },
-  -- { n = 10 },
-  -- { n = 11 },
-  -- { n = 12 },
-  -- { n = 13 },
-  -- { n = 14 },
-  -- { n = 15 },
-  -- { n = 16 },
-  -- { n = 17 },
-  -- { n = 18 },
-  -- { n = 19 },
-  -- { n = 20 },
-  -- { n = 21 },
-  { n = 22 },
+  { n = 1  }, { n = 2  }, { n = 3  }, { n = 4  }, { n = 5  }, { n = 6  },
+  { n = 7  }, { n = 8  }, { n = 9  }, { n = 10 }, { n = 11 }, { n = 12 },
+  { n = 13 }, { n = 14 }, { n = 15 }, { n = 16 }, { n = 17 }, { n = 18 },
+  { n = 19 }, { n = 20 }, { n = 21 }, { n = 22 },
 }
 
 for _, c in ipairs(COUNTERS) do
@@ -55,12 +51,32 @@ for _, c in ipairs(COUNTERS) do
   traceTagNames[#traceTagNames + 1] = c.traceTag
 end
 
+-- Наборы для групповых условий
+local TVOR_SET = {}   -- 1..7 и 22
+for n = 1, 7 do TVOR_SET[n] = true end
+TVOR_SET[22] = true
+
+local SP_SET = {}     -- 8..21
+for n = 8, 21 do SP_SET[n] = true end
+
+local TR_SET_19_21 = {}   -- 19..21
+for n = 19, 21 do TR_SET_19_21[n] = true end
+
+local TR_SET_15_17 = {}   -- 15..17
+for n = 15, 17 do TR_SET_15_17[n] = true end
+
+local TR_SET_13_14 = {}   -- 13..14
+for n = 13, 14 do TR_SET_13_14[n] = true end
+
+local TR_SET_8_9 = {}     -- 8..9
+for n = 8, 9 do TR_SET_8_9[n] = true end
+
 -- Текущее состояние флагов по каждому тегу.
 -- nil — ещё не было начального чтения.
 local traceState = {}
 
--- Предыдущее записанное значение общего тега, чтобы не писать лишний раз.
-local lastGeneral = nil
+-- Предыдущие записанные значения общих тегов, чтобы не писать лишний раз.
+local lastValues = {}   -- [targetName] = boolean
 
 -- === Вспомогательные функции ===
 
@@ -74,36 +90,53 @@ local function isGood(entry)
   return entry ~= nil and tonumber(entry.quality) == QUALITY_GOOD
 end
 
--- === Запись общего тега (если изменилось) ===
+-- === Вычисление значений общих тегов ===
+
+local function anyTrue(filterFn)
+  for _, c in ipairs(COUNTERS) do
+    if (not filterFn or filterFn(c.n)) and traceState[c.traceTag] == true then
+      return true
+    end
+  end
+  return false
+end
+
+-- === Запись общих тегов (только изменившиеся) ===
 
 local function writeGeneral()
-  local general = false
-  for _, c in ipairs(COUNTERS) do
-    if traceState[c.traceTag] == true then
-      general = true
-      break
+  local current = {
+    [TARGET_TAGS.MAIN_COLLECTOR] = anyTrue(nil),
+    [TARGET_TAGS.TVOR_COLLECTOR] = anyTrue(function(n) return TVOR_SET[n] == true end),
+    [TARGET_TAGS.SP_COLLECTOR]   = anyTrue(function(n) return SP_SET[n]   == true end),
+    [TARGET_TAGS.TR_19_20_21]    = anyTrue(function(n) return TR_SET_19_21[n] == true end),
+    [TARGET_TAGS.TR_15_16_17]    = anyTrue(function(n) return TR_SET_15_17[n] == true end),
+    [TARGET_TAGS.TR_13_14]       = anyTrue(function(n) return TR_SET_13_14[n] == true end),
+    [TARGET_TAGS.TR_8_9]         = anyTrue(function(n) return TR_SET_8_9[n]   == true end),
+  }
+
+  local values = {}
+  for name, val in pairs(current) do
+    if lastValues[name] ~= val then
+      lastValues[name] = val
+      values[#values + 1] = { name = name, value = val, quality = QUALITY_GOOD }
     end
   end
 
-  if lastGeneral ~= nil and lastGeneral == general then
+  if #values == 0 then
     return
   end
-  lastGeneral = general
-
-  --logger.infoF(LOG_TAG, "write %s = %s", TARGET_TAG, tostring(general))
 
   async(function()
-    local ok, err = pcall(function()
-      await(tagApi.writeMany({
-        values = {
-          { name = TARGET_TAG, value = general, quality = QUALITY_GOOD }
-        }
-      }))
-    end)
-    if not ok then
-     -- logger.errorF(LOG_TAG, "writeMany FAILED for %s: %s", TARGET_TAG, tostring(err))
-    else
-     -- logger.infoF(LOG_TAG, "writeMany OK: %s = %s", TARGET_TAG, tostring(general))
+    -- ВАЖНО (проверено на SimpLight 5.0): await() нельзя ни оборачивать во
+    -- вложенную функцию (pcall(function() await(...) end)), ни отрывать от
+    -- вызова (local p = tagApi.writeMany(...); await(p)) — оба варианта дают
+    -- "attempt to call a non-function object". Рабочий паттерн — прямой
+    -- await(<async-вызов>) в теле корутины; ошибки ловятся :catch() ниже.
+    await(tagApi.writeMany({ values = values }))
+  end):catch(function(err)
+    local msg = tostring(err)
+    if not msg:find("context canceled", 1, true) then
+      logger.warnF(LOG_TAG, "writeGeneral error: %s", msg)
     end
   end)
 end
@@ -113,26 +146,19 @@ end
 local function initialCheck()
   return async(function()
     local results = await(tagApi.readMany(traceTagNames))
-    --if not results or #results < #traceTagNames then
-      --logger.warnF(LOG_TAG,
-       -- "initialCheck: readMany returned invalid result (%s of %d)",
-      --  tostring(results and #results or 0), #traceTagNames)
-     -- return
-    --end
 
     for i, tag in ipairs(traceTagNames) do
-      local entry = results[i]
+      local entry = results and results[i]
       local val = false
       if isGood(entry) and isTrue(entry.value) then
         val = true
       end
       traceState[tag] = val
-      --logger.infoF(LOG_TAG, "initial %s = %s (quality=%s)",
-        --tag, tostring(val), tostring(entry and entry.quality))
     end
 
-    lastGeneral = nil  -- заставим writeGeneral записать начальное значение
-    --writeGeneral()
+    -- Заставляем writeGeneral записать начальные значения всех общих тегов
+    lastValues = {}
+    writeGeneral()
   end)
 end
 
@@ -151,7 +177,6 @@ local function handleChange(tagName, newValue)
     return
   end
   traceState[tagName] = val
-  --logger.infoF(LOG_TAG, "[%s] Показать_трассу = %s", c.n, tostring(val))
 
   writeGeneral()
 end
@@ -171,13 +196,11 @@ function M.start()
   handler = function(event)
     local changes = event.changes or {}
     for _, change in ipairs(changes) do
-      --logger.infoF(LOG_TAG, "channelChanges: %s = %s", tostring(change.name), tostring(change.value))
       handleChange(change.name, change.value)
     end
   end
 
   events.on("channelChanges", handler)
-  --logger.info(LOG_TAG, "subscribed to channelChanges")
 end
 
 function M.stop()
