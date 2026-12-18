@@ -10,6 +10,14 @@ local traceHandler = require("traceHandler")
 local flowMeterAgg = require("flow_meter_agg")
 local flowConfig   = require("flow_meters_config")
 local flowScheduler = require("scheduler")
+local flowCalc     = require("flow_calc")
+
+-- Расчёт мгновенного расхода по объёму: накопленный объём -> разница -> расход.
+-- Каждые 3 с читает *_Объем из базы, ведёт окно 60 с, пишет N_Расход (м3/ч).
+local okFlowCalc, errFlowCalc = pcall(function() flowCalc.start({ pollMs = 3000 }) end)
+if not okFlowCalc then
+  logger.error("main", "flow_calc START FAIL: " .. tostring(errFlowCalc))
+end
 
 -- Создаём 22 экземпляра и передаём их в flowScheduler
 local flowSteps = {}
