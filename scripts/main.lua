@@ -18,7 +18,7 @@ local flowScheduler = require("scheduler")
 -- flow_calc.lua (см. комментарии там). Конфликта за тег нет: flow_calc только
 -- ПОСЛЕДНИМ пишет в N_Расход, агрегатор его только ЧИТАЕТ из архива и пишет
 -- свои avg/max в другие теги. Но есть порядок запуска (см. ниже):
-local aggFromVirtual = rawget(flowConfig, "M_AGG_FROM_VIRTUAL_FLOW") == true
+local aggFromVirtual = flowConfig.AGG_FROM_VIRTUAL_FLOW == true
 
 local flowSteps = {}
 for _, cfg in ipairs(flowConfig) do

@@ -436,8 +436,17 @@ end
 
 -- Признак для main.lua: avg/max считаются по истории N_Расход (см. комментарии
 -- к AGG_FROM_VIRTUAL_FLOW выше и к запуску агрегатора в main.lua).
--- Пишем через rawset: CFG — массив конфигурации, служебное поле не должно
--- попадать в ipairs-обход (Lua 5.1: nil нельзя присвоить в глобал через =).
-rawset(CFG, "M_AGG_FROM_VIRTUAL_FLOW", AGG_FROM_VIRTUAL_FLOW)
+-- Храним НЕ в самом массиве CFG, а в отдельной таблице-метазаписи (поле с
+-- нечисловым ключём не мешает ipairs-обходу конфигурации; раньше сюда писался
+-- M_AGG_FROM_VIRTUAL_FLOW, и main.lua читал именно его — при расхождении имён
+-- признак терялся и порядок запуска сбивался молча).
+CFG.FLAGS = { AGG_FROM_VIRTUAL_FLOW = AGG_FROM_VIRTUAL_FLOW }
+-- Прямой доступ для совместимости (main.lua читает flowConfig.AGG_FROM_VIRTUAL_FLOW):
+AGG_FLAG = AGG_FROM_VIRTUAL_FLOW   -- локальная переменная уровня чанка, не глобал
 
-return CFG
+return setmetatable(CFG, {
+  __index = function(t, k)
+    if k == "AGG_FROM_VIRTUAL_FLOW" then return AGG_FLAG end
+    return nil
+  end,
+})
