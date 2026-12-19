@@ -12,16 +12,10 @@ local flowConfig   = require("flow_meters_config")
 local flowScheduler = require("scheduler")
 local flowCalc     = require("flow_calc")
 
--- Расчёт мгновенного расхода по объёму: накопленный объём -> разница -> расход.
--- Каждые 3 с читает *_Объем из базы, ведёт окно 60 с, пишет N_Расход (м3/ч).
---local okFlowCalc, errFlowCalc = pcall(function() flowCalc.start({ pollMs = 3000 }) end)
---if not okFlowCalc then
---  logger.error("main", "flow_calc START FAIL: " .. tostring(errFlowCalc))
---end
 flowScheduler.start(
   { { name = "flow_calc.tick", runOnce = flowCalc.tickOnce } },
   {
-    pollMs = 3000,
+    pollMs = 120000,
     logName = "flow_calc_sched",
     runImmediately = true,
   }
@@ -36,7 +30,7 @@ end
 
 flowScheduler.start(flowSteps, {
   pollMs         = 60000,
-  --startOffsetMs  = 10000,
+  startOffsetMs  = 30000,
   runImmediately = true,
   slowStepMs     = 2000,
   logName        = "flow_sched",

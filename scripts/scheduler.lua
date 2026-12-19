@@ -1,6 +1,7 @@
 -- scheduler.lua
 local async   = require("async")
 local promise = require("promise")
+local time = require("time")
 local logger  = require("logger")   -- было: local log = require("log")
 
 local M = {}
@@ -13,7 +14,7 @@ local function runStep(logName, slowStepMs, step, index, total, setLabel)
   setLabel(label)
 
   return promise:new(function(resolve)
-    local t0 = os.clock()
+    local t0 = time.now()
 
     async(function()
       if step.runOnce then
@@ -28,7 +29,7 @@ local function runStep(logName, slowStepMs, step, index, total, setLabel)
         index, total, label, tostring(err))
     end)
     :finally(function()
-      local dtMs = math.floor((os.clock() - t0) * 1000)
+      local dtMs = time.now() - t0
       if slowStepMs and dtMs >= slowStepMs then
         logger.warnF(logName, "шаг SLOW %d/%d %s dt=%d мс",
           index, total, label, dtMs)
@@ -77,7 +78,7 @@ function M.start(steps, opts)
     inProgress = true
     cycleCount = cycleCount + 1
     local cycleNo = cycleCount
-    local t0      = os.clock()
+    local t0      = time.now()
 
     async(function()
       for i, step in ipairs(steps) do
@@ -85,12 +86,12 @@ function M.start(steps, opts)
       end
     end)
     :catch(function(err)
-      local dtMs = math.floor((os.clock() - t0) * 1000)
+      local dtMs = time.now() - t0
       logger.errorF(logName, "CYCLE #%d FAIL dt=%d мс err=%s step=%s",
         cycleNo, dtMs, tostring(err), tostring(currentStepLabel))
     end)
     :finally(function()
-      local dtMs = math.floor((os.clock() - t0) * 1000)
+      local dtMs = time.now() - t0
       logger.infoF(logName, "CYCLE #%d END dt=%d мс", cycleNo, dtMs)
       inProgress       = false
       currentStepLabel = "-"

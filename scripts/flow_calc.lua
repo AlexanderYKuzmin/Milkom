@@ -2,16 +2,16 @@
 -- Расчёт мгновенного расхода воды по накопленному объёму:
 --   схема «накопленный объём -> разница -> расход» для 22 расходомеров.
 --
--- Алгоритм (каждые 3 с, период задаётся в main.lua через scheduler.start):
+-- Алгоритм (каждые 12 с, период задаётся в main.lua через scheduler.start):
 --   1) Читаем live-значение объёма V_now по каждому тегу *_Объем
 --      одним tagApi.readMany (история не используется).
 --   2) В памяти скрипта для каждого расходомера — скользящее окно точек
---      (t, V) за последние 60 секунд: каждые 3 с добавляем (now, V_now),
---      удаляем точки старше now - 60 сек.
---   3) Если в окне есть точка на границе 60 сек (самая старая):
+--      (t, V) за последние 60 секунд: каждые 12 с добавляем (now, V_now),
+--      удаляем точки старше now - 60 сек - допуск.
+--   3) Если в окне >= WINDOW_POINTS точек (5):
 --        dV = V_now - V_old, dt = t_now - t_old,
 --        Flow = dV / dt * 3600  [м3/ч]  (dt в миллисекундах), статус OK.
---   4) Окно ещё не набралось (первый запуск, < 60 сек данных):
+--   4) Окно ещё не набралось (< 5 точек):
 --        Flow = 0, статус WARMUP.
 --   5) V_now < V_old (сброс счётчика / перезапуск контроллера):
 --        окно сбрасывается, накапливаем заново, статус RESET.
@@ -30,7 +30,7 @@
 -- Запуск: в main.lua через scheduler.start:
 --   scheduler.start(
 --     { { name = "flow_calc.tick", runOnce = flowCalc.tickOnce } },
---     { pollMs = 3000, logName = "flow_calc_sched", runImmediately = true }
+--     { pollMs = 12000, logName = "flow_calc_sched", runImmediately = true }
 --   )
 --
 -- Стилистика async/await — как в dateHandler.lua / countDataPeriod.lua
@@ -71,8 +71,15 @@ local M = {}
 
 local LOG_TAG = "flow_calc"
 
-local POLL_MS         = 3000          -- период расчёта (должен совпадать с pollMs в main.lua)
-local WINDOW_MS       = 60000         -- скользящее окно 60 секунд
+-- Отладочные логи (DBG): включать только при отладке.
+local DEBUG = true
+local function dbg(fmt, ...)
+  if DEBUG then logger.infoF(LOG_TAG, fmt, ...) end
+end
+
+local POLL_MS         = 12000          -- период расчёта (должен совпадать с pollMs в main.lua)
+local WINDOW_MS       = 60000
+local WINDOW_POINTS   = 5
 local MS_PER_HOUR     = 3600000
 local GOOD_QUALITY    = 0xC0
 local WINDOWS_TOL_MS  = POLL_MS
@@ -175,7 +182,7 @@ local function oldestPoint(m)
   return m.queue[m.head]
 end
 
--- Лог только при смене статуса (не засоряем журнал каждые 3 с)
+-- Лог только при смене статуса (не засоряем журнал каждые 12 с)
 local function setStatus(m, st)
   if m.status ~= st then
     logger.infoF(LOG_TAG, "%s (%s): статус %s -> %s",
@@ -218,22 +225,23 @@ end
 -- ==== Один проход расчёта по всем расходомерам ====
 -- Возвращает промис (для scheduler.lua).
 -- ВАЖНО (проверено на SimpLight 5.0): tagApi.readMany / writeMany —
--- асинхронные; вызывать только через await() прямо в теле async-корутины.
+-- асинхронные; вызывать только через await() прямо в теле async-корутины,
+-- без обёрток в pcall(function() await(...) end) — await теряется на чужом
+-- фрейме Lua-стека. Ошибки ловятся :catch() на уровне всего tickOnce.
 local function tickOnce()
   return async(function()
-    local now = nowMs()
-    logger.infoF(LOG_TAG, "DBG tick now=%d", now)
 
     -- 1) Читаем live-значение объёма по всем расходомерам одним запросом.
     local names = {}
     for i, m in ipairs(meters) do names[i] = m.volumeTag end
-    logger.infoF(LOG_TAG, "DBG before readMany(volume), names=%d", #names)
-    local okVol, volRes = pcall(function()
-      return await(tagApi.readMany(names))
-    end)
-    logger.infoF(LOG_TAG, "DBG after readMany(volume), ok=%s type=%s",
-      tostring(okVol), type(volRes))
-    if not okVol or type(volRes) ~= "table" then
+    dbg("before readMany(volume), names=%d", #names)
+
+    local volRes = await(tagApi.readMany(names))
+    local now = nowMs()   -- метка времени — после фактического чтения
+
+    dbg("after readMany(volume), now=%d type=%s", now, type(volRes))
+
+    if type(volRes) ~= "table" then
       logger.warnF(LOG_TAG, "readMany(volume) failed: %s", tostring(volRes))
       for _, m in ipairs(meters) do
         m.lastVolume = nil
@@ -260,13 +268,12 @@ local function tickOnce()
         table.insert(auxIndex[nm], m)
       end
     end
-    logger.infoF(LOG_TAG, "DBG before readMany(setpoint), names=%d", #auxNames)
-    local okAux, auxRes = pcall(function()
-      return await(tagApi.readMany(auxNames))
-    end)
-    logger.infoF(LOG_TAG, "DBG after readMany(setpoint), ok=%s type=%s",
-      tostring(okAux), type(auxRes))
-    if okAux and type(auxRes) == "table" then
+    dbg("before readMany(setpoint), names=%d", #auxNames)
+
+    local auxRes = await(tagApi.readMany(auxNames))
+    dbg("after readMany(setpoint), type=%s", type(auxRes))
+
+    if type(auxRes) == "table" then
       for i, nm in ipairs(auxNames) do
         local r = auxRes[i]
         local v = r and toNum(r.value)
@@ -311,13 +318,13 @@ local function tickOnce()
 
           if old == nil or cur == nil or cur == old then
             flow, st = 0, ST_WARMUP
-            logger.infoF(LOG_TAG, "%s: DBG warmup count=%d", m.id, m.count)
+            dbg("%s: warmup count=%d", m.id, m.count)
           else
             local dt = cur.t - old.t
             local dV = cur.v - old.v
-            logger.infoF(LOG_TAG, "%s: DBG dt=%d dV=%s count=%d now=%d",
+            dbg("%s: dt=%d dV=%s count=%d now=%d",
               m.id, dt, tostring(dV), m.count, now)
-            if dt >= WINDOW_MS - WINDOWS_TOL_MS then
+            if m.count >= WINDOW_POINTS and dt > 0 then
               flow = dV / dt * MS_PER_HOUR
               if dV == 0 then flow = 0 end
               st = ST_OK
@@ -341,30 +348,18 @@ local function tickOnce()
 
     -- 4) Запись: СНАЧАЛА только N_Расход (22 тега), затем статус+состояние (44 тега).
     if #flowValues > 0 then
-      logger.infoF(LOG_TAG, "DBG before writeMany(flow), values=%d", #flowValues)
-      local ok, err = pcall(function()
-        await(tagApi.writeMany({ values = flowValues }))
-      end)
-      logger.infoF(LOG_TAG, "DBG after writeMany(flow), ok=%s err=%s",
-        tostring(ok), tostring(err))
-      if not ok then
-        logger.warnF(LOG_TAG, "writeMany(flow) failed: %s", tostring(err))
-      end
+      dbg("before writeMany(flow), values=%d", #flowValues)
+      await(tagApi.writeMany({ values = flowValues }))
+      dbg("after writeMany(flow)")
     end
 
     if #auxValues > 0 then
-      logger.infoF(LOG_TAG, "DBG before writeMany(aux), values=%d", #auxValues)
-      local ok, err = pcall(function()
-        await(tagApi.writeMany({ values = auxValues }))
-      end)
-      logger.infoF(LOG_TAG, "DBG after writeMany(aux), ok=%s err=%s",
-        tostring(ok), tostring(err))
-      if not ok then
-        logger.warnF(LOG_TAG, "writeMany(aux) failed: %s", tostring(err))
-      end
+      dbg("before writeMany(aux), values=%d", #auxValues)
+      await(tagApi.writeMany({ values = auxValues }))
+      dbg("after writeMany(aux)")
     end
 
-    logger.infoF(LOG_TAG, "DBG tick end now=%d", now)
+    dbg("tick end now=%d", now)
   end):catch(function(err)
     local msg = tostring(err)
     if msg:find("context canceled", 1, true) then
