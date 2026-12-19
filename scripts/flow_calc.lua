@@ -2,13 +2,12 @@
 -- Расчёт мгновенного расхода воды по накопленному объёму:
 --   схема «накопленный объём -> разница -> расход» для 22 расходомеров.
 --
--- Алгоритм (каждые 3 с, интервал опроса SCADA):
---   1) Читаем из базы последнее значение объёма V_now (запись с максимальной
---      меткой времени) по каждому тегу *_Объем (momentApi.getLastRaw).
---      Если история недоступна — берём текущее live-значение тега, метка = now.
+-- Алгоритм (каждые 3 с):
+--   1) Читаем live-значение объёма V_now по каждому тегу *_Объем
+--      одним tagApi.readMany (история не используется).
 --   2) В памяти скрипта для каждого расходомера — скользящее окно точек
---      (t, V) за последние 60 секунд: добавляем (now, V_now), удаляем точки
---      старше now - 60 сек.
+--      (t, V) за последние 60 секунд: каждые 3 с добавляем (now, V_now),
+--      удаляем точки старше now - 60 сек.
 --   3) Если в окне есть точка на границе 60 сек (самая старая):
 --        dV = V_now - V_old, dt = t_now - t_old,
 --        Flow = dV / dt * 3600  [м3/ч]  (dt в миллисекундах), статус OK.
@@ -22,19 +21,18 @@
 --   N_Расход         — расход, м3/ч (совпадает с cfg.flowRateTag)
 --   N_Расход_Статус  — строковый статус: OK | WARMUP | RESET | NO_DATA
 --   N_Состояние — integer-маска состояния (биты читаются SCADA):
-         --       бит 0 (1)  — работа: flow > 0
-         --       бит 1 (2)  — перерасход: N_Расход >= N_Уставка (N_Уставка — виртуальный тег)
-         --       бит 2 (4)  — WARMUP: окно не набрано, расход недостоверен
-         --       бит 3 (8)  — NO_DATA: нет данных объёма
-         --       бит 4 (16) — RESET: был сброс счётчика
+--       бит 0 (1)  — работа: flow > 0
+--       бит 1 (2)  — перерасход: N_Расход >= N_Уставка
+--       бит 2 (4)  — WARMUP: окно не набрано, расход недостоверен
+--       бит 3 (8)  — NO_DATA: нет данных объёма
+--       бит 4 (16) — RESET: был сброс счётчика
 -- Стилистика async/await — как в dateHandler.lua / countDataPeriod.lua
 -- (SimpLight 5.0): прямой await() внутри тела async-корутины, без обёрток.
 
 local async     = require("async")
 local tagApi    = require("simplight.api.channels")
-local momentApi = require("moments")
 local logger    = require("logger")
-local time = require("time")
+local time      = require("time")
 
 -- Битовые операции: штатный SimpLight-модуль, фолбэк на чистый Lua 5.1
 local ok_bit, bitop = pcall(require, "bitop")
@@ -68,7 +66,6 @@ local LOG_TAG = "flow_calc"
 
 local POLL_MS         = 3000          -- период расчёта (опрос SCADA — каждые 3 с)
 local WINDOW_MS       = 60000         -- скользящее окно 60 секунд
-local HISTORY_BACK_MS = 90000         -- глубина чтения истории для предпрогрева окна
 local MS_PER_HOUR     = 3600000
 local GOOD_QUALITY    = 0xC0
 local WINDOWS_TOL_MS  = POLL_MS
@@ -105,14 +102,11 @@ for i, cfg in ipairs(flowConfig) do
     flowTag     = cfg.flowRateTag or (n .. "_Расход"),   -- виртуальный приёмник
     statusTag   = cfg.statusTag or (n .. "_Расход_Статус"),
     stateTag    = cfg.stateTag or (n .. "_Состояние"),   -- вирт. integer-маска состояния
-    --scadaStateTag = cfg.scadaStateTag                    -- modbus "...Sco_Состояние"
-      --or (cfg.readingTag:gsub("_Объем$", "_Состояние")),
     setpointTag = cfg.setpointTag or (n .. "_Уставка"),  -- виртуальный тег уставки
     queue       = {},
     head        = 1,
     count       = 0,
     status      = nil,
-    histFail    = false,
     lastStateMask = nil,
   }
 end
@@ -144,7 +138,7 @@ local function pushPoint(m, t, v)
       break
     end
   end
-  -- Периодическая компактация буфера (освобожжаем сдвинутый head)
+  -- Периодическая компактация буфера (освобождаем сдвинутый head)
   if m.head > 64 then
     local q = {}
     for k = m.head, m.head + m.count - 1 do
@@ -215,53 +209,28 @@ local function buildStateMask(m, flow, st)
 end
 
 -- ==== Один проход расчёта по всем расходомерам ====
--- ВАЖНО (проверено на SimpLight 5.0): moments.* и tagApi.writeMany —
+-- ВАЖНО (проверено на SimpLight 5.0): tagApi.readMany / writeMany —
 -- асинхронные; вызывать только через await() прямо в теле async-корутины.
 local function tickOnce()
   async(function()
     local now = nowMs()
 
-    -- 1) Читаем историю *_Объем за последние HISTORY_BACK_MS:
-    --    это даёт V_now (запись с максимальной меткой времени) и предпрогревает
-    --    окно точками за первые 60 с после старта скрипта.
-    local failedMeters = {}
-    for _, m in ipairs(meters) do
-      m.histFail = false
-      local ok, res = pcall(function()
-        return await(momentApi.getRange({
-          channelName = m.volumeTag,
-          start  = now - HISTORY_BACK_MS,
-          ending = now,
-        }))
-      end)
-      if not ok then
-        m.histFail = true
-        failedMeters[#failedMeters + 1] = m
-        logger.warnF(LOG_TAG, "%s: getLastRaw failed: %s", m.id, tostring(res))
-      else
-          -- Формат ответа устойчив к вариациям API:
-          --  a) массив записей { {value=..., timestamp=...}, ... }
-          --  b) одна запись   { value=..., timestamp=... }
-            local lastRec
-            if type(res) == "table" then
-              -- getRange возвращает массив { {v=..., t=..., q=...}, ... }
-              for _, rec in ipairs(res) do
-                if type(rec) == "table" and rec.v ~= nil then
-                  -- берём запись с максимальной меткой времени
-                  if lastRec == nil or (tonumber(rec.t) or 0) > (tonumber(lastRec.t) or 0) then
-                    lastRec = rec
-                  end
-                end
-              end
-            end
-            if lastRec then
-              local v = toNum(lastRec.v)
-              local t = toNum(lastRec.t) or now
-              if v ~= nil then
-                m.lastVolume  = v
-                m.lastVolTime = t
-              end
-            end
+    -- 1) Читаем live-значение объёма по всем расходомерам одним запросом.
+    local names = {}
+    for i, m in ipairs(meters) do names[i] = m.volumeTag end
+    local okVol, volRes = pcall(function()
+      return await(tagApi.readMany(names))
+    end)
+    if not okVol or type(volRes) ~= "table" then
+      logger.warnF(LOG_TAG, "readMany(volume) failed: %s", tostring(volRes))
+      for _, m in ipairs(meters) do
+        m.lastVolume = nil
+      end
+    else
+      for i, m in ipairs(meters) do
+        local r = volRes[i]
+        local v = r and toNum(r.value)
+        m.lastVolume = v
       end
     end
 
@@ -296,30 +265,7 @@ local function tickOnce()
       logger.warn(LOG_TAG, "readMany(setpoint) failed")
     end
 
-    --3) Фолбэк: если история недоступна по конкретному расходомеру —
-          --    читаем live-значение его тега объёма. Метки истории у остальных
-          --    расходомеров не трогаем.
-    if #failedMeters > 0 then
-      local names = {}
-      for i, m in ipairs(failedMeters) do names[i] = m.volumeTag end
-      local ok, results = pcall(function()
-        return await(tagApi.readMany(names))
-      end)
-      if ok and type(results) == "table" then
-        for i, m in ipairs(failedMeters) do
-          local r = results[i]
-          local v = r and toNum(r.value)
-          if v ~= nil then
-            m.lastVolume  = v
-            m.lastVolTime = now
-          end
-        end
-      else
-        logger.warn(LOG_TAG, "readMany(volume) fallback failed")
-      end
-    end
-
-    -- 4) Скользящее окно + расчёт расхода по каждому расходомеру
+    -- 3) Скользящее окно + расчёт расхода по каждому расходомеру
     local values = {}
     for _, m in ipairs(meters) do
       local flow, st
@@ -327,49 +273,41 @@ local function tickOnce()
       if m.lastVolume == nil then
         -- нет данных объёма вообще
         flow, st = 0, ST_NO_DATA
-        resetWindow(m)
+        -- окно не трогаем: связь может вернуться
       else
-        local tNow = m.lastVolTime or now
-        if tNow > now then tNow = now end
-        if tNow < now - HISTORY_BACK_MS then tNow = now end
         local last = lastPoint(m)
-        local wasReset = false
 
-        if last and tNow > last.t then
-          -- новая запись в истории
-          local vPrev = last.v
-          if m.lastVolume < vPrev then
-            logger.warnF(LOG_TAG, "%s: RESET: V_now=%s < V_old=%s, окно сброшено",
-              m.id, tostring(m.lastVolume), tostring(vPrev))
-            setStatus(m, ST_RESET)
-            wasReset = true
-            resetWindow(m)
-          end
-          pushPoint(m, tNow, m.lastVolume)
-        else
-          -- история не обновилась — добавляем live-точку с меткой now
+        if last ~= nil and m.lastVolume < last.v then
+          -- сброс счётчика
+          logger.warnF(LOG_TAG, "%s: RESET: V_now=%s < V_old=%s, окно сброшено",
+            m.id, tostring(m.lastVolume), tostring(last.v))
+          setStatus(m, ST_RESET)
+          resetWindow(m)
           pushPoint(m, now, m.lastVolume)
-        end
-
-        local old = oldestPoint(m)
-        local cur = lastPoint(m)
-
-        if wasReset then
           flow, st = 0, ST_RESET
-        elseif old == nil or cur == nil or cur == old then
-          flow, st = 0, ST_WARMUP
         else
-          local dt = cur.t - old.t
-          local dV = cur.v - old.v
-          if dt >= WINDOW_MS - WINDOWS_TOL_MS then
-            flow = dV / dt * MS_PER_HOUR
-            if dV == 0 then flow = 0 end
-            st = ST_OK
-          else
+          -- всегда добавляем точку (даже если объём не изменился)
+          pushPoint(m, now, m.lastVolume)
+
+          local old = oldestPoint(m)
+          local cur = lastPoint(m)
+
+          if old == nil or cur == nil or cur == old then
             flow, st = 0, ST_WARMUP
+          else
+            local dt = cur.t - old.t
+            local dV = cur.v - old.v
+            if dt >= WINDOW_MS - WINDOWS_TOL_MS then
+              flow = dV / dt * MS_PER_HOUR
+              if dV == 0 then flow = 0 end
+              st = ST_OK
+            else
+              flow, st = 0, ST_WARMUP
+            end
           end
         end
       end
+
       -- округление до 3 знаков (м3/ч)
       flow = math.floor(flow * 1000 + 0.5) / 1000
 
@@ -381,7 +319,7 @@ local function tickOnce()
       values[#values + 1] = { name = m.stateTag,  value = stateMask, quality = GOOD_QUALITY }
     end
 
-    -- 5) Запись результатов одним writeMany
+    -- 4) Запись результатов одним writeMany
     if #values > 0 then
       local ok, err = pcall(function()
         await(tagApi.writeMany({ values = values }))
