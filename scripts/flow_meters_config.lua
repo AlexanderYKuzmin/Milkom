@@ -14,6 +14,9 @@ return {
     id          = "FM-1",
     readingTag  = "Тв_цех.FM-1.Reg_R.SCo_Объем",
     flowRateTag = "1_Расход",
+    statusTag    = "1_Расход_Статус",
+    stateTag     = "1_Состояние",
+    setpointTag  = "1_Уставка",
     avg = {
       hour  = "1_Ср_расх_Час",
       day   = "1_Ср_расх_Cутки",
@@ -31,6 +34,9 @@ return {
     id          = "FM-2",
     readingTag  = "Тв_цех.FM-2.Reg_R.SCo_Объем",
     flowRateTag = "2_Расход",
+    statusTag    = "2_Расход_Статус",
+    stateTag     = "2_Состояние",
+    setpointTag  = "2_Уставка",
     avg = {
       hour  = "2_Ср_расх_Час",
       day   = "2_Ср_расх_Cутки",
@@ -48,6 +54,9 @@ return {
     id          = "FM-3",
     readingTag  = "Тв_цех.FM-3.Reg_R.SCo_Объем",
     flowRateTag = "3_Расход",
+    statusTag    = "3_Расход_Статус",
+    stateTag     = "3_Состояние",
+    setpointTag  = "3_Уставка",
     avg = {
       hour  = "3_Ср_расх_Час",
       day   = "3_Ср_расх_Cутки",
@@ -65,6 +74,9 @@ return {
     id          = "FM-4",
     readingTag  = "Тв_цех.FM-4.Reg_R.SCo_Объем",
     flowRateTag = "4_Расход",
+    statusTag    = "4_Расход_Статус",
+    stateTag     = "4_Состояние",
+    setpointTag  = "4_Уставка",
     avg = {
       hour  = "4_Ср_расх_Час",
       day   = "4_Ср_расх_Cутки",
@@ -82,6 +94,9 @@ return {
     id          = "FM-5",
     readingTag  = "Тв_цех.FM-5.Reg_R.SCo_Объем",
     flowRateTag = "5_Расход",
+    statusTag    = "5_Расход_Статус",
+    stateTag     = "5_Состояние",
+    setpointTag  = "5_Уставка",
     avg = {
       hour  = "5_Ср_расх_Час",
       day   = "5_Ср_расх_Cутки",
@@ -99,6 +114,9 @@ return {
     id          = "FM-6",
     readingTag  = "Тв_цех.FM-6.Reg_R.SCo_Объем",
     flowRateTag = "6_Расход",
+    statusTag    = "6_Расход_Статус",
+    stateTag     = "6_Состояние",
+    setpointTag  = "6_Уставка",
     avg = {
       hour  = "6_Ср_расх_Час",
       day   = "6_Ср_расх_Cутки",
@@ -116,6 +134,9 @@ return {
     id          = "FM-7",
     readingTag  = "Тв_цех.FM-7.Reg_R.SCo_Объем",
     flowRateTag = "7_Расход",
+    statusTag    = "7_Расход_Статус",
+    stateTag     = "7_Состояние",
+    setpointTag  = "7_Уставка",
     avg = {
       hour  = "7_Ср_расх_Час",
       day   = "7_Ср_расх_Cутки",
@@ -133,6 +154,9 @@ return {
     id          = "FM-22",
     readingTag  = "Тв_цех.FM-22.Reg_R.SCo_Объем",
     flowRateTag = "22_Расход",
+    statusTag    = "22_Расход_Статус",
+    stateTag     = "22_Состояние",
+    setpointTag  = "22_Уставка",
     avg = {
       hour  = "22_Ср_расх_Час",
       day   = "22_Ср_расх_Cутки",
@@ -150,6 +174,9 @@ return {
     id          = "FM-8",
     readingTag  = "Цех_СП_Норм.FM-8.Reg_R.SCo_Объем",
     flowRateTag = "8_Расход",
+    statusTag    = "8_Расход_Статус",
+    stateTag     = "8_Состояние",
+    setpointTag  = "8_Уставка",
     avg = {
       hour  = "8_Ср_расх_Час",
       day   = "8_Ср_расх_Cутки",
@@ -167,6 +194,9 @@ return {
     id          = "FM-9",
     readingTag  = "Цех_СП_Норм.FM-9.Reg_R.SCo_Объем",
     flowRateTag = "9_Расход",
+    statusTag    = "9_Расход_Статус",
+    stateTag     = "9_Состояние",
+    setpointTag  = "9_Уставка",
     avg = {
       hour  = "9_Ср_расх_Час",
       day   = "9_Ср_расх_Cутки",
@@ -184,6 +214,9 @@ return {
     id          = "FM-10",
     readingTag  = "Цех_СП_Норм.FM-10.Reg_R.SCo_Объем",
     flowRateTag = "10_Расход",
+    statusTag    = "10_Расход_Статус",
+    stateTag     = "10_Состояние",
+    setpointTag  = "10_Уставка",
     avg = {
       hour  = "10_Ср_расх_Час",
       day   = "10_Ср_расх_Cутки",
@@ -201,6 +234,9 @@ return {
     id          = "FM-11",
     readingTag  = "Цех_СП_Норм.FM-11.Reg_R.SCo_Объем",
     flowRateTag = "11_Расход",
+    statusTag    = "11_Расход_Статус",
+    stateTag     = "11_Состояние",
+    setpointTag  = "11_Уставка",
     avg = {
       hour  = "11_Ср_расх_Час",
       day   = "11_Ср_расх_Cутки",
@@ -218,6 +254,9 @@ return {
     id          = "FM-12",
     readingTag  = "Цех_СП_Норм.FM-12.Reg_R.SCo_Объем",
     flowRateTag = "12_Расход",
+    statusTag    = "12_Расход_Статус",
+    stateTag     = "12_Состояние",
+    setpointTag  = "12_Уставка",
     avg = {
       hour  = "12_Ср_расх_Час",
       day   = "12_Ср_расх_Cутки",
@@ -235,6 +274,9 @@ return {
     id          = "FM-13",
     readingTag  = "Цех_СП_Норм.FM-13.Reg_R.SCo_Объем",
     flowRateTag = "13_Расход",
+    statusTag    = "13_Расход_Статус",
+    stateTag     = "13_Состояние",
+    setpointTag  = "13_Уставка",
     avg = {
       hour  = "13_Ср_расх_Час",
       day   = "13_Ср_расх_Cутки",
@@ -252,6 +294,9 @@ return {
     id          = "FM-14",
     readingTag  = "Цех_СП_Норм.FM-14.Reg_R.SCo_Объем",
     flowRateTag = "14_Расход",
+    statusTag    = "14_Расход_Статус",
+    stateTag     = "14_Состояние",
+    setpointTag  = "14_Уставка",
     avg = {
       hour  = "14_Ср_расх_Час",
       day   = "14_Ср_расх_Cутки",
@@ -269,6 +314,9 @@ return {
     id          = "FM-15",
     readingTag  = "Цех_СП_Норм.FM-15.Reg_R.SCo_Объем",
     flowRateTag = "15_Расход",
+    statusTag    = "15_Расход_Статус",
+    stateTag     = "15_Состояние",
+    setpointTag  = "15_Уставка",
     avg = {
       hour  = "15_Ср_расх_Час",
       day   = "15_Ср_расх_Cутки",
@@ -286,6 +334,9 @@ return {
     id          = "FM-16",
     readingTag  = "Цех_СП_Норм.FM-16.Reg_R.SCo_Объем",
     flowRateTag = "16_Расход",
+    statusTag    = "16_Расход_Статус",
+    stateTag     = "16_Состояние",
+    setpointTag  = "16_Уставка",
     avg = {
       hour  = "16_Ср_расх_Час",
       day   = "16_Ср_расх_Cутки",
@@ -303,6 +354,9 @@ return {
     id          = "FM-17",
     readingTag  = "Цех_СП_Норм.FM-17.Reg_R.SCo_Объем",
     flowRateTag = "17_Расход",
+    statusTag    = "17_Расход_Статус",
+    stateTag     = "17_Состояние",
+    setpointTag  = "17_Уставка",
     avg = {
       hour  = "17_Ср_расх_Час",
       day   = "17_Ср_расх_Cутки",
@@ -320,6 +374,9 @@ return {
     id          = "FM-18",
     readingTag  = "Цех_СП_Норм.FM-18.Reg_R.SCo_Объем",
     flowRateTag = "18_Расход",
+    statusTag    = "18_Расход_Статус",
+    stateTag     = "18_Состояние",
+    setpointTag  = "18_Уставка",
     avg = {
       hour  = "18_Ср_расх_Час",
       day   = "18_Ср_расх_Cутки",
@@ -337,6 +394,9 @@ return {
     id          = "FM-19",
     readingTag  = "Цех_СП_Норм.FM-19.Reg_R.SCo_Объем",
     flowRateTag = "19_Расход",
+    statusTag    = "19_Расход_Статус",
+    stateTag     = "19_Состояние",
+    setpointTag  = "19_Уставка",
     avg = {
       hour  = "19_Ср_расх_Час",
       day   = "19_Ср_расх_Cутки",
@@ -354,6 +414,9 @@ return {
     id          = "FM-20",
     readingTag  = "Цех_СП_Норм.FM-20.Reg_R.SCo_Объем",
     flowRateTag = "20_Расход",
+    statusTag    = "20_Расход_Статус",
+    stateTag     = "20_Состояние",
+    setpointTag  = "20_Уставка",
     avg = {
       hour  = "20_Ср_расх_Час",
       day   = "20_Ср_расх_Cутки",
@@ -371,6 +434,9 @@ return {
     id          = "FM-21",
     readingTag  = "Цех_СП_Норм.FM-21.Reg_R.SCo_Объем",
     flowRateTag = "21_Расход",
+    statusTag    = "21_Расход_Статус",
+    stateTag     = "21_Состояние",
+    setpointTag  = "21_Уставка",
     avg = {
       hour  = "21_Ср_расх_Час",
       day   = "21_Ср_расх_Cутки",

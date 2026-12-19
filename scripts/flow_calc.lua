@@ -21,12 +21,12 @@
 -- Результаты пишутся в виртуальные теги:
 --   N_Расход         — расход, м3/ч (совпадает с cfg.flowRateTag)
 --   N_Расход_Статус  — строковый статус: OK | WARMUP | RESET | NO_DATA
---   N_Состояние      — integer-маска состояния расходомера (биты читаются SCADA):
---       бит 0 (вес 1)  — работа:    расход > 0
---       бит 1 (вес 2)  — перерасход: N_Расход >= N_Уставка (виртуальный тег уставки;
---                       если уставка не задана — берётся modbus-тег cfg.setpointTag)
---       остальные биты сохраняются из исходного тега Sco_Состояние контроллера
---
+--   N_Состояние — integer-маска состояния (биты читаются SCADA):
+         --       бит 0 (1)  — работа: flow > 0
+         --       бит 1 (2)  — перерасход: N_Расход >= N_Уставка (N_Уставка — виртуальный тег)
+         --       бит 2 (4)  — WARMUP: окно не набрано, расход недостоверен
+         --       бит 3 (8)  — NO_DATA: нет данных объёма
+         --       бит 4 (16) — RESET: был сброс счётчика
 -- Стилистика async/await — как в dateHandler.lua / countDataPeriod.lua
 -- (SimpLight 5.0): прямой await() внутри тела async-корутины, без обёрток.
 
@@ -70,6 +70,7 @@ local WINDOW_MS       = 60000         -- скользящее окно 60 сек
 local HISTORY_BACK_MS = 90000         -- глубина чтения истории для предпрогрева окна
 local MS_PER_HOUR     = 3600000
 local GOOD_QUALITY    = 0xC0
+local WINDOWS_TOL_MS  = POLL_MS
 
 -- Статусы
 local ST_OK      = "OK"
@@ -80,21 +81,11 @@ local ST_NO_DATA = "NO_DATA"
 -- Конфигурация расходомеров: id, readingTag (modbus *_Объем), flowRateTag ("N_Расход")
 local flowConfig = require("flow_meters_config")
 
--- Биты маски N_Состояние (integer; SCADA читает биты через getBit)
-local BIT_WORK      = 1   -- бит 0: расходомер работает (расход > 0)
-local BIT_OVERFLOW  = 2   -- бит 1: перерасход (N_Расход >= N_Уставка)
-local LOW_BITS_MASK = bitop.bor(BIT_WORK, BIT_OVERFLOW)  -- 0x3
-
---- Побитовое И для неположительных чисел (двухкомплементная маска ~LOW_BITS)
-local function bandI(x, y)
-  if x >= 0 and y >= 0 then return bitop.band(x, y) end
-  local r, m = 0, 1
-  for _ = 1, 32 do
-    if (math.floor(x / m) % 2) ~= 0 and (math.floor(y / m) % 2) ~= 0 then r = r + m end
-    m = m * 2
-  end
-  return r
-end
+local BIT_WORK     = 1    -- бит 0: работа (flow > 0)
+local BIT_OVERFLOW = 2    -- бит 1: перерасход (flow >= уставка)
+local BIT_WARMUP   = 4    -- бит 2: окно не набрано / недостоверный расход
+local BIT_NO_DATA  = 8    -- бит 3: нет данных объёма
+local BIT_RESET    = 16   -- бит 4: был сброс счётчика
 
 -- ==== Состояние по расходомерам ====
 -- m.queue  — буфер точек { t = <мс>, v = <м3> } (старые в начале)
@@ -113,13 +104,15 @@ for i, cfg in ipairs(flowConfig) do
     flowTag     = cfg.flowRateTag or (n .. "_Расход"),   -- виртуальный приёмник
     statusTag   = cfg.statusTag or (n .. "_Расход_Статус"),
     stateTag    = cfg.stateTag or (n .. "_Состояние"),   -- вирт. integer-маска состояния
-    scadaStateTag = cfg.scadaStateTag                    -- modbus "...Sco_Состояние"
-      or (cfg.readingTag:gsub("_Объем$", "_Состояние")),
+    --scadaStateTag = cfg.scadaStateTag                    -- modbus "...Sco_Состояние"
+      --or (cfg.readingTag:gsub("_Объем$", "_Состояние")),
     setpointTag = cfg.setpointTag or (n .. "_Уставка"),  -- виртуальный тег уставки
     queue       = {},
     head        = 1,
     count       = 0,
     status      = nil,
+    histFail    = false,
+    lastStateMask = nil,
   }
 end
 
@@ -139,7 +132,7 @@ end
 local function pushPoint(m, t, v)
   table.insert(m.queue, { t = t, v = v })
   m.count = m.count + 1
-  local cutoff = t - WINDOW_MS
+  local cutoff = t - WINDOW_MS - WINDOWS_TOL_MS
   while m.count > 0 do
     local oldest = m.queue[m.head]
     if oldest.t < cutoff then
@@ -189,37 +182,34 @@ local function setStatus(m, st)
   end
 end
 
--- ==== Маска состояния N_Состояние (integer) ====
--- Биты 0-1 формируются по расчётному расходу:
---   бит 0 — работа (flow > 0), бит 1 — перерасход (flow >= уставка).
--- Остальные биты сохраняются из исходного тега Sco_Состояние контроллера.
--- Логируем смену интересующих нас младших битов (аналогично stateHandling.lua).
-local function buildStateMask(m, flow)
-  local base = bandI(m.scadaState or 0, bitop.bnot(LOW_BITS_MASK))
-  local bits = 0
-  if flow > 0 then bits = bitop.bor(bits, BIT_WORK) end
+local function buildStateMask(m, flow, st)
+  local mask = 0
+  if flow > 0 then mask = bitop.bor(mask, BIT_WORK) end
   local sp = m.setpoint
-  -- Перерасход: расход >= уставки; уставка <= 0 (не задана/обнулённая виртуальная
-  -- N_Уставка) не считается — иначе любой ненулевой расход давал бы тревогу.
-  if sp ~= nil and sp > 0 and flow >= sp then bits = bitop.bor(bits, BIT_OVERFLOW) end
-  local mask = bitop.bor(base, bits)
+  if sp ~= nil and sp > 0 and flow >= sp then
+    mask = bitop.bor(mask, BIT_OVERFLOW)
+  end
+  if st == ST_WARMUP then mask = bitop.bor(mask, BIT_WARMUP) end
+  if st == ST_NO_DATA then mask = bitop.bor(mask, BIT_NO_DATA) end
+  if st == ST_RESET then mask = bitop.bor(mask, BIT_RESET) end
 
-  if m.lastStateBits == nil then
-    m.lastStateBits = bits
-  elseif m.lastStateBits ~= bits then
-    if bitop.band(bits, BIT_OVERFLOW) ~= 0 then
+  if m.lastStateMask == nil then
+    m.lastStateMask = mask
+  elseif m.lastStateMask ~= mask then
+    if bitop.band(mask, BIT_OVERFLOW) ~= 0 and bitop.band(m.lastStateMask, BIT_OVERFLOW) == 0 then
       logger.warnF(LOG_TAG, "%s: ПЕРЕРАСХОД: %s м3/ч >= уставка %s",
-        m.id, tostring(flow), tostring(sp))
-    elseif bitop.band(m.lastStateBits, BIT_OVERFLOW) ~= 0 then
+        m.id, tostring(flow), tostring(m.setpoint))
+    elseif bitop.band(mask, BIT_OVERFLOW) == 0 and bitop.band(m.lastStateMask, BIT_OVERFLOW) ~= 0 then
       logger.infoF(LOG_TAG, "%s: расход в норме (< уставка)", m.id)
     end
-    if bitop.band(bits, BIT_WORK) ~= 0 and bitop.band(m.lastStateBits, BIT_WORK) == 0 then
+    if bitop.band(mask, BIT_WORK) ~= 0 and bitop.band(m.lastStateMask, BIT_WORK) == 0 then
       logger.infoF(LOG_TAG, "%s: расходомер работает (расход %s м3/ч)", m.id, tostring(flow))
-    elseif bitop.band(bits, BIT_WORK) == 0 and bitop.band(m.lastStateBits, BIT_WORK) ~= 0 then
+    elseif bitop.band(mask, BIT_WORK) == 0 and bitop.band(m.lastStateMask, BIT_WORK) ~= 0 then
       logger.infoF(LOG_TAG, "%s: расходомер остановлен (расход 0)", m.id)
     end
-    m.lastStateBits = bits
+    m.lastStateMask = mask
   end
+
   return mask
 end
 
@@ -233,9 +223,9 @@ local function tickOnce()
     -- 1) Читаем историю *_Объем за последние HISTORY_BACK_MS:
     --    это даёт V_now (запись с максимальной меткой времени) и предпрогревает
     --    окно точками за первые 60 с после старта скрипта.
-    --    Ошибка чтения по одному расходомеру не должна останавливать остальные.
-    local anyHistFail = false
+    local failedMeters = {}
     for _, m in ipairs(meters) do
+      m.histFail = false
       local ok, res = pcall(function()
         return await(momentApi.getLastRaw({
           channelName = m.volumeTag,
@@ -244,42 +234,43 @@ local function tickOnce()
         }))
       end)
       if not ok then
-        anyHistFail = true
+        m.histFail = true
+        failedMeters[#failedMeters + 1] = m
         logger.warnF(LOG_TAG, "%s: getLastRaw failed: %s", m.id, tostring(res))
       else
-      -- Формат ответа устойчив к вариациям API:
-      --  a) массив записей { {value=..., timestamp=...}, ... }
-      --  b) одна запись   { value=..., timestamp=... }
-      local lastRec
-      if type(res) == "table" then
-        if res.value ~= nil then
-          lastRec = res
-        else
-          for _, rec in ipairs(res) do
-            if type(rec) == "table" and rec.value ~= nil then
-              lastRec = rec   -- последняя запись списка = максимальная метка
+          -- Формат ответа устойчив к вариациям API:
+          --  a) массив записей { {value=..., timestamp=...}, ... }
+          --  b) одна запись   { value=..., timestamp=... }
+          local lastRec
+          if type(res) == "table" then
+            if res.value ~= nil then
+              lastRec = res
+            else
+              for _, rec in ipairs(res) do
+                if type(rec) == "table" and rec.value ~= nil then
+                  lastRec = rec   -- последняя запись списка = максимальная метка
+                end
+              end
             end
           end
-        end
-      end
-      if lastRec then
-        local v = toNum(lastRec.value)
-        local t = toNum(lastRec.timestamp or lastRec.time or lastRec.ms) or now
-        if v ~= nil then
-          m.lastVolume  = v
-          m.lastVolTime = t
-        end
-      end
+          if lastRec then
+            local v = toNum(lastRec.value)
+            local t = toNum(lastRec.timestamp or lastRec.time or lastRec.ms) or now
+            if v ~= nil then
+              m.lastVolume  = v
+              m.lastVolTime = t
+            end
+          end
       end
     end
 
-    -- 2) Читаем live-значения: исходное состояние контроллера (Sco_Состояние)
-    --    и уставки (N_Уставка — виртуальные теги, могут ещё не существовать).
-    --    Ошибки чтения не фатальны: bits 0-1 считаются по расходу, уставка = nil.
+    -- 2) Читаем уставки (N_Уставка — виртуальные теги, могут ещё не существовать).
+    --    Ошибки чтения не фатальны: уставка = nil → бит перерасхода не выставится.
     local auxNames = {}
-    local auxIndex = {}   -- name -> { meters... }
+    local auxIndex = {}
     for _, m in ipairs(meters) do
-      for _, nm in ipairs({ m.scadaStateTag, m.setpointTag }) do
+      local nm = m.setpointTag
+      if nm then
         if not auxIndex[nm] then
           auxIndex[nm] = {}
           auxNames[#auxNames + 1] = nm
@@ -296,28 +287,26 @@ local function tickOnce()
         local v = r and toNum(r.value)
         if v ~= nil then
           for _, m in ipairs(auxIndex[nm]) do
-            if nm == m.scadaStateTag then
-              m.scadaState = math.floor(v)
-            else
-              m.setpoint = v
-            end
+            m.setpoint = v
           end
         end
       end
     else
-      logger.warn(LOG_TAG, "readMany(состояние/уставка) failed")
+      logger.warn(LOG_TAG, "readMany(setpoint) failed")
     end
 
-    -- 3) Фолбэк: если история недоступна — читаем live-значения тегов объёма
-    if anyHistFail then
+    --3) Фолбэк: если история недоступна по конкретному расходомеру —
+          --    читаем live-значение его тега объёма. Метки истории у остальных
+          --    расходомеров не трогаем.
+    if #failedMeters > 0 then
       local names = {}
-      for _, m in ipairs(meters) do names[#names + 1] = m.volumeTag end
+      for i, m in ipairs(failedMeters) do names[i] = m.volumeTag end
       local ok, results = pcall(function()
         return await(tagApi.readMany(names))
       end)
       if ok and type(results) == "table" then
-        for _, m in ipairs(meters) do
-          local r = results[m.idx]
+        for i, m in ipairs(failedMeters) do
+          local r = results[i]
           local v = r and toNum(r.value)
           if v ~= nil then
             m.lastVolume  = v
@@ -340,53 +329,52 @@ local function tickOnce()
         resetWindow(m)
       else
         local tNow = m.lastVolTime or now
+        if tNow > now then tNow = now end
+        if tNow < now - HISTORY_BACK_MS then tNow = now end
         local last = lastPoint(m)
+        local wasReset = false
 
-        if last and tNow <= last.t then
-          -- база не обновилась (та же метка или старше) — новую точку не
-          -- добавляем, пересчитываем расход по уже имеющемуся окну
-        else
-          local vPrev = last and last.v or nil
-
-          -- Сброс счётчика / перезапуск контроллера: V_now < V_old
-          if vPrev ~= nil and m.lastVolume < vPrev then
+        if last and tNow > last.t then
+          -- новая запись в истории
+          local vPrev = last.v
+          if m.lastVolume < vPrev then
             logger.warnF(LOG_TAG, "%s: RESET: V_now=%s < V_old=%s, окно сброшено",
               m.id, tostring(m.lastVolume), tostring(vPrev))
             setStatus(m, ST_RESET)
+            wasReset = true
             resetWindow(m)
           end
-
           pushPoint(m, tNow, m.lastVolume)
+        else
+          -- история не обновилась — добавляем live-точку с меткой now
+          pushPoint(m, now, m.lastVolume)
         end
 
         local old = oldestPoint(m)
         local cur = lastPoint(m)
 
-        if old == nil or cur == nil or cur == old then
-          -- окно ещё не набралось (первый запуск, < 60 сек данных)
+        if wasReset then
+          flow, st = 0, ST_RESET
+        elseif old == nil or cur == nil or cur == old then
           flow, st = 0, ST_WARMUP
         else
           local dt = cur.t - old.t
           local dV = cur.v - old.v
-          if dt >= WINDOW_MS then
-            -- в окне есть точка на границе 60 сек — считаем расход
-            flow = dV / dt * MS_PER_HOUR   -- м3/ч (dt в мс)
-            if dV == 0 then
-              flow = 0                     -- простой — это нормально
-            end
+          if dt >= WINDOW_MS - WINDOWS_TOL_MS then
+            flow = dV / dt * MS_PER_HOUR
+            if dV == 0 then flow = 0 end
             st = ST_OK
           else
             flow, st = 0, ST_WARMUP
           end
         end
       end
-
       -- округление до 3 знаков (м3/ч)
       flow = math.floor(flow * 1000 + 0.5) / 1000
 
       setStatus(m, st)
       -- Маска состояния N_Состояние: бит 0 — работа, бит 1 — перерасход
-      local stateMask = buildStateMask(m, flow)
+      local stateMask = buildStateMask(m, flow, st)
       values[#values + 1] = { name = m.flowTag,   value = flow,      quality = GOOD_QUALITY }
       values[#values + 1] = { name = m.statusTag, value = st,        quality = GOOD_QUALITY }
       values[#values + 1] = { name = m.stateTag,  value = stateMask, quality = GOOD_QUALITY }
