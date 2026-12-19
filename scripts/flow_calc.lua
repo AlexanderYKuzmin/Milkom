@@ -34,6 +34,7 @@ local async     = require("async")
 local tagApi    = require("simplight.api.channels")
 local momentApi = require("moments")
 local logger    = require("logger")
+local time = require("time")
 
 -- Битовые операции: штатный SimpLight-модуль, фолбэк на чистый Lua 5.1
 local ok_bit, bitop = pcall(require, "bitop")
@@ -227,7 +228,7 @@ local function tickOnce()
     for _, m in ipairs(meters) do
       m.histFail = false
       local ok, res = pcall(function()
-        return await(momentApi.getLastRaw({
+        return await(momentApi.getRange({
           channelName = m.volumeTag,
           start  = now - HISTORY_BACK_MS,
           ending = now,
@@ -241,26 +242,26 @@ local function tickOnce()
           -- Формат ответа устойчив к вариациям API:
           --  a) массив записей { {value=..., timestamp=...}, ... }
           --  b) одна запись   { value=..., timestamp=... }
-          local lastRec
-          if type(res) == "table" then
-            if res.value ~= nil then
-              lastRec = res
-            else
+            local lastRec
+            if type(res) == "table" then
+              -- getRange возвращает массив { {v=..., t=..., q=...}, ... }
               for _, rec in ipairs(res) do
-                if type(rec) == "table" and rec.value ~= nil then
-                  lastRec = rec   -- последняя запись списка = максимальная метка
+                if type(rec) == "table" and rec.v ~= nil then
+                  -- берём запись с максимальной меткой времени
+                  if lastRec == nil or (tonumber(rec.t) or 0) > (tonumber(lastRec.t) or 0) then
+                    lastRec = rec
+                  end
                 end
               end
             end
-          end
-          if lastRec then
-            local v = toNum(lastRec.value)
-            local t = toNum(lastRec.timestamp or lastRec.time or lastRec.ms) or now
-            if v ~= nil then
-              m.lastVolume  = v
-              m.lastVolTime = t
+            if lastRec then
+              local v = toNum(lastRec.v)
+              local t = toNum(lastRec.t) or now
+              if v ~= nil then
+                m.lastVolume  = v
+                m.lastVolTime = t
+              end
             end
-          end
       end
     end
 
