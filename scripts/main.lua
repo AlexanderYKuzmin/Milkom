@@ -15,7 +15,7 @@ local flowCalc     = require("flow_calc")
 flowScheduler.start(
   { { name = "flow_calc.tick", runOnce = flowCalc.tickOnce } },
   {
-    pollMs = 120000,
+    pollMs = 12000,
     logName = "flow_calc_sched",
     runImmediately = true,
   }

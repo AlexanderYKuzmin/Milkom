@@ -1191,7 +1191,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-1.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -1230,8 +1230,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-1.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "1_Расход_Статус",
+									"passport": {
+										"passportID": 827,
+										"name": "1_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "1_Уставка",
+									"passport": {
+										"passportID": 826,
+										"name": "1_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -2325,7 +2403,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-2.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -2364,8 +2442,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-2.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "2_Уставка",
+									"passport": {
+										"passportID": 828,
+										"name": "2_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "2_Расход_Статус",
+									"passport": {
+										"passportID": 829,
+										"name": "2_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -3459,7 +3615,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-3.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -3498,8 +3654,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-3.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "3_Расход_Статус",
+									"passport": {
+										"passportID": 831,
+										"name": "3_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "3_Уставка",
+									"passport": {
+										"passportID": 830,
+										"name": "3_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -4593,7 +4827,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-4.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -4632,8 +4866,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-4.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "4_Уставка",
+									"passport": {
+										"passportID": 832,
+										"name": "4_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "4_Расход_Статус",
+									"passport": {
+										"passportID": 833,
+										"name": "4_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -5727,7 +6039,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-5.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -5766,8 +6078,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-5.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "5_Уставка",
+									"passport": {
+										"passportID": 834,
+										"name": "5_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "5_Расход_Статус",
+									"passport": {
+										"passportID": 835,
+										"name": "5_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -6861,7 +7251,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-6.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -6900,8 +7290,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-6.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "6_Уставка",
+									"passport": {
+										"passportID": 836,
+										"name": "6_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "6_Расход_Статус",
+									"passport": {
+										"passportID": 837,
+										"name": "6_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -7995,7 +8463,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-7.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -8034,8 +8502,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-7.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "7_Расход_Статус",
+									"passport": {
+										"passportID": 839,
+										"name": "7_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "7_Уставка",
+									"passport": {
+										"passportID": 838,
+										"name": "7_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -9129,7 +9675,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-22.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -9168,8 +9714,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Тв_цех.FM-22.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "22_Уставка",
+									"passport": {
+										"passportID": 840,
+										"name": "22_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "22_Расход_Статус",
+									"passport": {
+										"passportID": 841,
+										"name": "22_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -10443,7 +11067,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-8.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -10482,8 +11106,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-8.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "8_Уставка",
+									"passport": {
+										"passportID": 842,
+										"name": "8_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "8_Расход_Статус",
+									"passport": {
+										"passportID": 843,
+										"name": "8_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -11577,7 +12279,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-9.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -11616,8 +12318,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-9.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "9_Расход_Статус",
+									"passport": {
+										"passportID": 845,
+										"name": "9_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "9_Уставка",
+									"passport": {
+										"passportID": 844,
+										"name": "9_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -12711,7 +13491,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-10.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -12750,8 +13530,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-10.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "10_Расход_Статус",
+									"passport": {
+										"passportID": 847,
+										"name": "10_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "10_Уставка",
+									"passport": {
+										"passportID": 846,
+										"name": "10_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -13845,7 +14703,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-11.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -13884,8 +14742,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-11.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "11_Расход_Статус",
+									"passport": {
+										"passportID": 849,
+										"name": "11_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "11_Уставка",
+									"passport": {
+										"passportID": 848,
+										"name": "11_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -14979,7 +15915,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-12.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -15018,8 +15954,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-12.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "12_Уставка",
+									"passport": {
+										"passportID": 850,
+										"name": "12_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "12_Расход_Статус",
+									"passport": {
+										"passportID": 851,
+										"name": "12_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -16113,7 +17127,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-13.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -16152,8 +17166,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-13.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "13_Расход_Статус",
+									"passport": {
+										"passportID": 853,
+										"name": "13_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "13_Уставка",
+									"passport": {
+										"passportID": 852,
+										"name": "13_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -17247,7 +18339,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-14.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -17286,8 +18378,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-14.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "14_Уставка",
+									"passport": {
+										"passportID": 854,
+										"name": "14_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "14_Расход_Статус",
+									"passport": {
+										"passportID": 855,
+										"name": "14_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -18381,7 +19551,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-15.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -18420,8 +19590,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-15.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "15_Уставка",
+									"passport": {
+										"passportID": 856,
+										"name": "15_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "15_Расход_Статус",
+									"passport": {
+										"passportID": 857,
+										"name": "15_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -19515,7 +20763,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-16.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -19554,8 +20802,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-16.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "16_Уставка",
+									"passport": {
+										"passportID": 858,
+										"name": "16_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "16_Расход_Статус",
+									"passport": {
+										"passportID": 859,
+										"name": "16_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -20649,7 +21975,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-17.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -20688,8 +22014,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-17.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "17_Уставка",
+									"passport": {
+										"passportID": 860,
+										"name": "17_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "17_Расход_Статус",
+									"passport": {
+										"passportID": 861,
+										"name": "17_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -21783,7 +23187,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-18.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -21822,8 +23226,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-18.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "18_Уставка",
+									"passport": {
+										"passportID": 862,
+										"name": "18_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "18_Расход_Статус",
+									"passport": {
+										"passportID": 863,
+										"name": "18_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -22917,7 +24399,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-19.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -22956,8 +24438,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-19.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "19_Расход_Статус",
+									"passport": {
+										"passportID": 865,
+										"name": "19_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "19_Уставка",
+									"passport": {
+										"passportID": 864,
+										"name": "19_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -24051,7 +25611,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-20.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -24090,8 +25650,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-20.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "20_Уставка",
+									"passport": {
+										"passportID": 866,
+										"name": "20_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "20_Расход_Статус",
+									"passport": {
+										"passportID": 867,
+										"name": "20_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,
@@ -25185,7 +26823,7 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-21.Reg_R.SCo_Расход}",
+										"valueSourceExpression": "",
 										"valueType": "float",
 										"saving": {
 											"deadbandIgnore": 0,
@@ -25224,8 +26862,86 @@
 										"modifierOut": "",
 										"sourceType": "virtual",
 										"updateRate": 3000,
-										"valueSourceExpression": "${Цех_СП_Норм.FM-21.Reg_R.Sco_Состояние}",
+										"valueSourceExpression": "",
 										"valueType": "int16",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "21_Уставка",
+									"passport": {
+										"passportID": 868,
+										"name": "21_Уставка",
+										"comment": "",
+										"fractionDigits": 2,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "float",
+										"saving": {
+											"deadbandIgnore": 0,
+											"enabled": true,
+											"onlyOnGoodQuality": true,
+											"onlyWithinScale": true,
+											"rate": 0,
+											"strategy": "change"
+										},
+										"scale": {
+											"alarmDelay": 0,
+											"discreteOnAlarm": true,
+											"discreteOffAlarm": false,
+											"highScale": 100,
+											"lowScale": 0,
+											"hiHiAlarmEnabled": false,
+											"hiHiAlarm": 100,
+											"hiAlarmEnabled": false,
+											"hiAlarm": 80,
+											"loAlarm": 20,
+											"loAlarmEnabled": false,
+											"loLoAlarm": 0,
+											"loLoAlarmEnabled": false
+										}
+									}
+								},
+								{
+									"type": "tag",
+									"name": "21_Расход_Статус",
+									"passport": {
+										"passportID": 869,
+										"name": "21_Расход_Статус",
+										"comment": "",
+										"fractionDigits": 0,
+										"modifierIn": "",
+										"modifierOut": "",
+										"sourceType": "virtual",
+										"updateRate": 1000,
+										"valueSourceExpression": "",
+										"valueType": "string",
 										"saving": {
 											"deadbandIgnore": 0,
 											"enabled": true,

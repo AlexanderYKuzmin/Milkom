@@ -1,0 +1,251 @@
+2026-12-19 19:40:20 [INFO] [main] === СТАРТ СКРИПТОВ ===
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] START: шагов=1, POLL_MS=12000, offset=0 мс
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] шаги: 1) flow_calc.tick
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] Вызов arm сразу
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] arm(): перед setInterval
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] setInterval зарегистрирован, TICK каждые 12000 мс
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] onTick вызван
+2026-12-19 19:40:20 [INFO] [flow_calc] before readMany(volume), names=22
+2026-12-19 19:40:20 [INFO] [flow_sched] START: шагов=22, POLL_MS=60000, offset=30000 мс
+2026-12-19 19:40:20 [INFO] [flow_sched] шаги: 1) FM-1.flow; 2) FM-2.flow; 3) FM-3.flow; 4) FM-4.flow; 5) FM-5.flow; 6) FM-6.flow; 7) FM-7.flow; 8) FM-22.flow; 9) FM-8.flow; 10) FM-9.flow; 11) FM-10.flow; 12) FM-11.flow; 13) FM-12.flow; 14) FM-13.flow; 15) FM-14.flow; 16) FM-15.flow; 17) FM-16.flow; 18) FM-17.flow; 19) FM-18.flow; 20) FM-19.flow; 21) FM-20.flow; 22) FM-21.flow
+2026-12-19 19:40:20 [INFO] [flow_sched] Вызов arm в setTimeout
+2026-12-19 19:40:20 [INFO] [dateHandler] === start datehandler ===
+2026-12-19 19:40:20 [INFO] [dateHandler] subscribed to channelChanges
+2026-12-19 19:40:20 [INFO] [flow_calc] after readMany(volume), now=1797694820604 type=table
+2026-12-19 19:40:20 [INFO] [flow_calc] before readMany(setpoint), names=22
+2026-12-19 19:40:20 [INFO] [dateHandler] init: start=1797432296957, finish=1797605096957
+2026-12-19 19:40:20 [INFO] [flow_calc] after readMany(setpoint), type=table
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-1: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-1 (1_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-2: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-2 (2_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-3: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-3 (3_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-4: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-4 (4_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-5: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-5 (5_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-6: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-6 (6_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-7: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-7 (7_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-22: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-22 (22_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-8: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-8 (8_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-9: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-9 (9_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-10: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-10 (10_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-11: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-11 (11_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-12: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-12 (12_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-13: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-13 (13_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-14: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-14 (14_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-15: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-15 (15_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-16: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-16 (16_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-17: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-17 (17_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-18: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-18 (18_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-19: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-19 (19_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-20: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-20 (20_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-21: warmup count=1
+2026-12-19 19:40:20 [INFO] [flow_calc] FM-21 (21_Расход): статус nil -> WARMUP
+2026-12-19 19:40:20 [INFO] [flow_calc] before writeMany(flow), values=22
+2026-12-19 19:40:20 [INFO] [flow_calc] after writeMany(flow)
+2026-12-19 19:40:20 [INFO] [flow_calc] before writeMany(aux), values=44
+2026-12-19 19:40:20 [INFO] [flow_calc] after writeMany(aux)
+2026-12-19 19:40:20 [INFO] [flow_calc] tick end now=1797694820604
+2026-12-19 19:40:20 [INFO] [flow_calc_sched] CYCLE #1 END dt=20 мс
+2026-12-19 19:40:21 [INFO] [dateHandler] warmup завершён, слушаю изменения
+2026-12-19 19:40:30 [INFO] [traceHandler] === start tracehandler ===
+2026-12-19 19:40:50 [INFO] [flow_sched] arm(): перед setInterval
+2026-12-19 19:40:50 [INFO] [flow_sched] setInterval зарегистрирован, TICK каждые 60000 мс
+2026-12-19 19:40:50 [INFO] [flow_sched] onTick вызван
+2026-12-19 19:40:50 [INFO] [FM-1] runOnce START
+2026-12-19 19:40:50 [WARN] [FM-1] no avg data (1_Расход, 3600000мс)
+2026-12-19 19:40:50 [WARN] [FM-1] no max data (1_Расход, 3600000мс)
+2026-12-19 19:40:50 [INFO] [FM-1] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:50 [INFO] [FM-2] runOnce START
+2026-12-19 19:40:50 [WARN] [FM-2] no avg data (2_Расход, 3600000мс)
+2026-12-19 19:40:50 [WARN] [FM-2] no max data (2_Расход, 3600000мс)
+2026-12-19 19:40:51 [INFO] [FM-2] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:51 [INFO] [FM-3] runOnce START
+2026-12-19 19:40:51 [WARN] [FM-3] no avg data (3_Расход, 3600000мс)
+2026-12-19 19:40:51 [WARN] [FM-3] no max data (3_Расход, 3600000мс)
+2026-12-19 19:40:51 [INFO] [FM-3] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:51 [INFO] [FM-4] runOnce START
+2026-12-19 19:40:51 [WARN] [FM-4] no avg data (4_Расход, 3600000мс)
+2026-12-19 19:40:51 [WARN] [FM-4] no max data (4_Расход, 3600000мс)
+2026-12-19 19:40:51 [INFO] [FM-4] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:51 [INFO] [FM-5] runOnce START
+2026-12-19 19:40:51 [WARN] [FM-5] no avg data (5_Расход, 3600000мс)
+2026-12-19 19:40:51 [WARN] [FM-5] no max data (5_Расход, 3600000мс)
+2026-12-19 19:40:52 [INFO] [FM-5] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:52 [INFO] [FM-6] runOnce START
+2026-12-19 19:40:52 [WARN] [FM-6] no avg data (6_Расход, 3600000мс)
+2026-12-19 19:40:52 [WARN] [FM-6] no max data (6_Расход, 3600000мс)
+2026-12-19 19:40:52 [INFO] [FM-6] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:52 [INFO] [FM-7] runOnce START
+2026-12-19 19:40:52 [WARN] [FM-7] no avg data (7_Расход, 3600000мс)
+2026-12-19 19:40:52 [WARN] [FM-7] no max data (7_Расход, 3600000мс)
+2026-12-19 19:40:52 [INFO] [FM-7] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:52 [INFO] [FM-22] runOnce START
+2026-12-19 19:40:52 [WARN] [FM-22] no avg data (22_Расход, 3600000мс)
+2026-12-19 19:40:52 [WARN] [FM-22] no max data (22_Расход, 3600000мс)
+2026-12-19 19:40:53 [INFO] [FM-22] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:53 [INFO] [FM-8] runOnce START
+2026-12-19 19:40:53 [WARN] [FM-8] no avg data (8_Расход, 3600000мс)
+2026-12-19 19:40:53 [WARN] [FM-8] no max data (8_Расход, 3600000мс)
+2026-12-19 19:40:53 [INFO] [FM-8] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:53 [INFO] [FM-9] runOnce START
+2026-12-19 19:40:53 [WARN] [FM-9] no avg data (9_Расход, 3600000мс)
+2026-12-19 19:40:53 [WARN] [FM-9] no max data (9_Расход, 3600000мс)
+2026-12-19 19:40:53 [INFO] [FM-9] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:53 [INFO] [FM-10] runOnce START
+2026-12-19 19:40:53 [WARN] [FM-10] no avg data (10_Расход, 3600000мс)
+2026-12-19 19:40:53 [WARN] [FM-10] no max data (10_Расход, 3600000мс)
+2026-12-19 19:40:53 [INFO] [FM-10] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:53 [INFO] [FM-11] runOnce START
+2026-12-19 19:40:53 [WARN] [FM-11] no avg data (11_Расход, 3600000мс)
+2026-12-19 19:40:53 [WARN] [FM-11] no max data (11_Расход, 3600000мс)
+2026-12-19 19:40:54 [INFO] [FM-11] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:54 [INFO] [FM-12] runOnce START
+2026-12-19 19:40:54 [WARN] [FM-12] no avg data (12_Расход, 3600000мс)
+2026-12-19 19:40:54 [WARN] [FM-12] no max data (12_Расход, 3600000мс)
+2026-12-19 19:40:54 [INFO] [FM-12] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:54 [INFO] [FM-13] runOnce START
+2026-12-19 19:40:54 [WARN] [FM-13] no avg data (13_Расход, 3600000мс)
+2026-12-19 19:40:54 [WARN] [FM-13] no max data (13_Расход, 3600000мс)
+2026-12-19 19:40:54 [INFO] [FM-13] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:54 [INFO] [FM-14] runOnce START
+2026-12-19 19:40:54 [WARN] [FM-14] no avg data (14_Расход, 3600000мс)
+2026-12-19 19:40:54 [WARN] [FM-14] no max data (14_Расход, 3600000мс)
+2026-12-19 19:40:55 [INFO] [FM-14] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:55 [INFO] [FM-15] runOnce START
+2026-12-19 19:40:55 [WARN] [FM-15] no avg data (15_Расход, 3600000мс)
+2026-12-19 19:40:55 [WARN] [FM-15] no max data (15_Расход, 3600000мс)
+2026-12-19 19:40:55 [INFO] [FM-15] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:55 [INFO] [FM-16] runOnce START
+2026-12-19 19:40:55 [WARN] [FM-16] no avg data (16_Расход, 3600000мс)
+2026-12-19 19:40:55 [WARN] [FM-16] no max data (16_Расход, 3600000мс)
+2026-12-19 19:40:55 [INFO] [FM-16] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:55 [INFO] [FM-17] runOnce START
+2026-12-19 19:40:55 [WARN] [FM-17] no avg data (17_Расход, 3600000мс)
+2026-12-19 19:40:55 [WARN] [FM-17] no max data (17_Расход, 3600000мс)
+2026-12-19 19:40:56 [INFO] [FM-17] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:56 [INFO] [FM-18] runOnce START
+2026-12-19 19:40:56 [WARN] [FM-18] no avg data (18_Расход, 3600000мс)
+2026-12-19 19:40:56 [WARN] [FM-18] no max data (18_Расход, 3600000мс)
+2026-12-19 19:40:56 [INFO] [FM-18] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:56 [INFO] [FM-19] runOnce START
+2026-12-19 19:40:56 [WARN] [FM-19] no avg data (19_Расход, 3600000мс)
+2026-12-19 19:40:56 [WARN] [FM-19] no max data (19_Расход, 3600000мс)
+2026-12-19 19:40:56 [INFO] [FM-19] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:56 [INFO] [FM-20] runOnce START
+2026-12-19 19:40:56 [WARN] [FM-20] no avg data (20_Расход, 3600000мс)
+2026-12-19 19:40:56 [WARN] [FM-20] no max data (20_Расход, 3600000мс)
+2026-12-19 19:40:56 [INFO] [FM-20] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:56 [INFO] [FM-21] runOnce START
+2026-12-19 19:40:56 [WARN] [FM-21] no avg data (21_Расход, 3600000мс)
+2026-12-19 19:40:56 [WARN] [FM-21] no max data (21_Расход, 3600000мс)
+2026-12-19 19:40:57 [INFO] [FM-21] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:40:57 [INFO] [flow_sched] CYCLE #1 END dt=6616 мс
+2026-12-19 19:41:50 [INFO] [flow_sched] onTick вызван
+2026-12-19 19:41:50 [INFO] [FM-1] runOnce START
+2026-12-19 19:41:50 [WARN] [FM-1] no avg data (1_Расход, 3600000мс)
+2026-12-19 19:41:50 [WARN] [FM-1] no max data (1_Расход, 3600000мс)
+2026-12-19 19:41:50 [INFO] [FM-1] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:50 [INFO] [FM-2] runOnce START
+2026-12-19 19:41:50 [WARN] [FM-2] no avg data (2_Расход, 3600000мс)
+2026-12-19 19:41:50 [WARN] [FM-2] no max data (2_Расход, 3600000мс)
+2026-12-19 19:41:51 [INFO] [FM-2] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:51 [INFO] [FM-3] runOnce START
+2026-12-19 19:41:51 [WARN] [FM-3] no avg data (3_Расход, 3600000мс)
+2026-12-19 19:41:51 [WARN] [FM-3] no max data (3_Расход, 3600000мс)
+2026-12-19 19:41:51 [INFO] [FM-3] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:51 [INFO] [FM-4] runOnce START
+2026-12-19 19:41:51 [WARN] [FM-4] no avg data (4_Расход, 3600000мс)
+2026-12-19 19:41:51 [WARN] [FM-4] no max data (4_Расход, 3600000мс)
+2026-12-19 19:41:51 [INFO] [FM-4] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:51 [INFO] [FM-5] runOnce START
+2026-12-19 19:41:51 [WARN] [FM-5] no avg data (5_Расход, 3600000мс)
+2026-12-19 19:41:51 [WARN] [FM-5] no max data (5_Расход, 3600000мс)
+2026-12-19 19:41:52 [INFO] [FM-5] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:52 [INFO] [FM-6] runOnce START
+2026-12-19 19:41:52 [WARN] [FM-6] no avg data (6_Расход, 3600000мс)
+2026-12-19 19:41:52 [WARN] [FM-6] no max data (6_Расход, 3600000мс)
+2026-12-19 19:41:52 [INFO] [FM-6] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:52 [INFO] [FM-7] runOnce START
+2026-12-19 19:41:52 [WARN] [FM-7] no avg data (7_Расход, 3600000мс)
+2026-12-19 19:41:52 [WARN] [FM-7] no max data (7_Расход, 3600000мс)
+2026-12-19 19:41:52 [INFO] [FM-7] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:52 [INFO] [FM-22] runOnce START
+2026-12-19 19:41:52 [WARN] [FM-22] no avg data (22_Расход, 3600000мс)
+2026-12-19 19:41:52 [WARN] [FM-22] no max data (22_Расход, 3600000мс)
+2026-12-19 19:41:53 [INFO] [FM-22] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:53 [INFO] [FM-8] runOnce START
+2026-12-19 19:41:53 [WARN] [FM-8] no avg data (8_Расход, 3600000мс)
+2026-12-19 19:41:53 [WARN] [FM-8] no max data (8_Расход, 3600000мс)
+2026-12-19 19:41:53 [INFO] [FM-8] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:53 [INFO] [FM-9] runOnce START
+2026-12-19 19:41:53 [WARN] [FM-9] no avg data (9_Расход, 3600000мс)
+2026-12-19 19:41:53 [WARN] [FM-9] no max data (9_Расход, 3600000мс)
+2026-12-19 19:41:53 [INFO] [FM-9] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:53 [INFO] [FM-10] runOnce START
+2026-12-19 19:41:53 [WARN] [FM-10] no avg data (10_Расход, 3600000мс)
+2026-12-19 19:41:53 [WARN] [FM-10] no max data (10_Расход, 3600000мс)
+2026-12-19 19:41:53 [INFO] [FM-10] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:53 [INFO] [FM-11] runOnce START
+2026-12-19 19:41:53 [WARN] [FM-11] no avg data (11_Расход, 3600000мс)
+2026-12-19 19:41:53 [WARN] [FM-11] no max data (11_Расход, 3600000мс)
+2026-12-19 19:41:54 [INFO] [FM-11] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:54 [INFO] [FM-12] runOnce START
+2026-12-19 19:41:54 [WARN] [FM-12] no avg data (12_Расход, 3600000мс)
+2026-12-19 19:41:54 [WARN] [FM-12] no max data (12_Расход, 3600000мс)
+2026-12-19 19:41:54 [INFO] [FM-12] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:54 [INFO] [FM-13] runOnce START
+2026-12-19 19:41:54 [WARN] [FM-13] no avg data (13_Расход, 3600000мс)
+2026-12-19 19:41:54 [WARN] [FM-13] no max data (13_Расход, 3600000мс)
+2026-12-19 19:41:54 [INFO] [FM-13] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:54 [INFO] [FM-14] runOnce START
+2026-12-19 19:41:54 [WARN] [FM-14] no avg data (14_Расход, 3600000мс)
+2026-12-19 19:41:54 [WARN] [FM-14] no max data (14_Расход, 3600000мс)
+2026-12-19 19:41:55 [INFO] [FM-14] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:55 [INFO] [FM-15] runOnce START
+2026-12-19 19:41:55 [WARN] [FM-15] no avg data (15_Расход, 3600000мс)
+2026-12-19 19:41:55 [WARN] [FM-15] no max data (15_Расход, 3600000мс)
+2026-12-19 19:41:55 [INFO] [FM-15] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:55 [INFO] [FM-16] runOnce START
+2026-12-19 19:41:55 [WARN] [FM-16] no avg data (16_Расход, 3600000мс)
+2026-12-19 19:41:55 [WARN] [FM-16] no max data (16_Расход, 3600000мс)
+2026-12-19 19:41:55 [INFO] [FM-16] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:55 [INFO] [FM-17] runOnce START
+2026-12-19 19:41:55 [WARN] [FM-17] no avg data (17_Расход, 3600000мс)
+2026-12-19 19:41:55 [WARN] [FM-17] no max data (17_Расход, 3600000мс)
+2026-12-19 19:41:56 [INFO] [FM-17] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:56 [INFO] [FM-18] runOnce START
+2026-12-19 19:41:56 [WARN] [FM-18] no avg data (18_Расход, 3600000мс)
+2026-12-19 19:41:56 [WARN] [FM-18] no max data (18_Расход, 3600000мс)
+2026-12-19 19:41:56 [INFO] [FM-18] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:56 [INFO] [FM-19] runOnce START
+2026-12-19 19:41:56 [WARN] [FM-19] no avg data (19_Расход, 3600000мс)
+2026-12-19 19:41:56 [WARN] [FM-19] no max data (19_Расход, 3600000мс)
+2026-12-19 19:41:56 [INFO] [FM-19] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:56 [INFO] [FM-20] runOnce START
+2026-12-19 19:41:56 [WARN] [FM-20] no avg data (20_Расход, 3600000мс)
+2026-12-19 19:41:56 [WARN] [FM-20] no max data (20_Расход, 3600000мс)
+2026-12-19 19:41:57 [INFO] [FM-20] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:57 [INFO] [FM-21] runOnce START
+2026-12-19 19:41:57 [WARN] [FM-21] no avg data (21_Расход, 3600000мс)
+2026-12-19 19:41:57 [WARN] [FM-21] no max data (21_Расход, 3600000мс)
+2026-12-19 19:41:57 [INFO] [FM-21] runOnce OK: wrote 6 tag(s)
+2026-12-19 19:41:57 [INFO] [flow_sched] CYCLE #2 END dt=6719 мс
