@@ -2,7 +2,7 @@
 -- Расчёт мгновенного расхода воды по накопленному объёму:
 --   схема «накопленный объём -> разница -> расход» для 22 расходомеров.
 --
--- Алгоритм (каждые 3 с):
+-- Алгоритм (каждые 3 с, период задаётся в main.lua через scheduler.start):
 --   1) Читаем live-значение объёма V_now по каждому тегу *_Объем
 --      одним tagApi.readMany (история не используется).
 --   2) В памяти скрипта для каждого расходомера — скользящее окно точек
@@ -26,6 +26,13 @@
 --       бит 2 (4)  — WARMUP: окно не набрано, расход недостоверен
 --       бит 3 (8)  — NO_DATA: нет данных объёма
 --       бит 4 (16) — RESET: был сброс счётчика
+--
+-- Запуск: в main.lua через scheduler.start:
+--   scheduler.start(
+--     { { name = "flow_calc.tick", runOnce = flowCalc.tickOnce } },
+--     { pollMs = 3000, logName = "flow_calc_sched", runImmediately = true }
+--   )
+--
 -- Стилистика async/await — как в dateHandler.lua / countDataPeriod.lua
 -- (SimpLight 5.0): прямой await() внутри тела async-корутины, без обёрток.
 
@@ -64,7 +71,7 @@ local M = {}
 
 local LOG_TAG = "flow_calc"
 
-local POLL_MS         = 3000          -- период расчёта (опрос SCADA — каждые 3 с)
+local POLL_MS         = 3000          -- период расчёта (должен совпадать с pollMs в main.lua)
 local WINDOW_MS       = 60000         -- скользящее окно 60 секунд
 local MS_PER_HOUR     = 3600000
 local GOOD_QUALITY    = 0xC0
@@ -209,18 +216,23 @@ local function buildStateMask(m, flow, st)
 end
 
 -- ==== Один проход расчёта по всем расходомерам ====
+-- Возвращает промис (для scheduler.lua).
 -- ВАЖНО (проверено на SimpLight 5.0): tagApi.readMany / writeMany —
 -- асинхронные; вызывать только через await() прямо в теле async-корутины.
 local function tickOnce()
-  async(function()
+  return async(function()
     local now = nowMs()
+    logger.infoF(LOG_TAG, "DBG tick now=%d", now)
 
     -- 1) Читаем live-значение объёма по всем расходомерам одним запросом.
     local names = {}
     for i, m in ipairs(meters) do names[i] = m.volumeTag end
+    logger.infoF(LOG_TAG, "DBG before readMany(volume), names=%d", #names)
     local okVol, volRes = pcall(function()
       return await(tagApi.readMany(names))
     end)
+    logger.infoF(LOG_TAG, "DBG after readMany(volume), ok=%s type=%s",
+      tostring(okVol), type(volRes))
     if not okVol or type(volRes) ~= "table" then
       logger.warnF(LOG_TAG, "readMany(volume) failed: %s", tostring(volRes))
       for _, m in ipairs(meters) do
@@ -248,9 +260,12 @@ local function tickOnce()
         table.insert(auxIndex[nm], m)
       end
     end
+    logger.infoF(LOG_TAG, "DBG before readMany(setpoint), names=%d", #auxNames)
     local okAux, auxRes = pcall(function()
       return await(tagApi.readMany(auxNames))
     end)
+    logger.infoF(LOG_TAG, "DBG after readMany(setpoint), ok=%s type=%s",
+      tostring(okAux), type(auxRes))
     if okAux and type(auxRes) == "table" then
       for i, nm in ipairs(auxNames) do
         local r = auxRes[i]
@@ -266,7 +281,9 @@ local function tickOnce()
     end
 
     -- 3) Скользящее окно + расчёт расхода по каждому расходомеру
-    local values = {}
+    local flowValues = {}   -- только N_Расход
+    local auxValues  = {}   -- N_Расход_Статус + N_Состояние
+
     for _, m in ipairs(meters) do
       local flow, st
 
@@ -294,9 +311,12 @@ local function tickOnce()
 
           if old == nil or cur == nil or cur == old then
             flow, st = 0, ST_WARMUP
+            logger.infoF(LOG_TAG, "%s: DBG warmup count=%d", m.id, m.count)
           else
             local dt = cur.t - old.t
             local dV = cur.v - old.v
+            logger.infoF(LOG_TAG, "%s: DBG dt=%d dV=%s count=%d now=%d",
+              m.id, dt, tostring(dV), m.count, now)
             if dt >= WINDOW_MS - WINDOWS_TOL_MS then
               flow = dV / dt * MS_PER_HOUR
               if dV == 0 then flow = 0 end
@@ -314,20 +334,37 @@ local function tickOnce()
       setStatus(m, st)
       -- Маска состояния N_Состояние: бит 0 — работа, бит 1 — перерасход
       local stateMask = buildStateMask(m, flow, st)
-      values[#values + 1] = { name = m.flowTag,   value = flow,      quality = GOOD_QUALITY }
-      values[#values + 1] = { name = m.statusTag, value = st,        quality = GOOD_QUALITY }
-      values[#values + 1] = { name = m.stateTag,  value = stateMask, quality = GOOD_QUALITY }
+      flowValues[#flowValues + 1] = { name = m.flowTag, value = flow, quality = GOOD_QUALITY }
+      auxValues[#auxValues + 1]    = { name = m.statusTag, value = st, quality = GOOD_QUALITY }
+      auxValues[#auxValues + 1]    = { name = m.stateTag,  value = stateMask, quality = GOOD_QUALITY }
     end
 
-    -- 4) Запись результатов одним writeMany
-    if #values > 0 then
+    -- 4) Запись: СНАЧАЛА только N_Расход (22 тега), затем статус+состояние (44 тега).
+    if #flowValues > 0 then
+      logger.infoF(LOG_TAG, "DBG before writeMany(flow), values=%d", #flowValues)
       local ok, err = pcall(function()
-        await(tagApi.writeMany({ values = values }))
+        await(tagApi.writeMany({ values = flowValues }))
       end)
+      logger.infoF(LOG_TAG, "DBG after writeMany(flow), ok=%s err=%s",
+        tostring(ok), tostring(err))
       if not ok then
-        logger.warnF(LOG_TAG, "writeMany failed: %s", tostring(err))
+        logger.warnF(LOG_TAG, "writeMany(flow) failed: %s", tostring(err))
       end
     end
+
+    if #auxValues > 0 then
+      logger.infoF(LOG_TAG, "DBG before writeMany(aux), values=%d", #auxValues)
+      local ok, err = pcall(function()
+        await(tagApi.writeMany({ values = auxValues }))
+      end)
+      logger.infoF(LOG_TAG, "DBG after writeMany(aux), ok=%s err=%s",
+        tostring(ok), tostring(err))
+      if not ok then
+        logger.warnF(LOG_TAG, "writeMany(aux) failed: %s", tostring(err))
+      end
+    end
+
+    logger.infoF(LOG_TAG, "DBG tick end now=%d", now)
   end):catch(function(err)
     local msg = tostring(err)
     if msg:find("context canceled", 1, true) then
@@ -338,36 +375,9 @@ local function tickOnce()
   end)
 end
 
--- ==== Старт / стоп ====
-local timerId = nil
-
-function M.start(opts)
-  opts = opts or {}
-  if timerId then
-    logger.warn(LOG_TAG, "already started")
-    return
-  end
-  local period = tonumber(opts.pollMs) or POLL_MS
-
-  logger.infoF(LOG_TAG, "=== start flow_calc: %d расходомеров, период %d мс, окно %d мс ===",
-    #meters, period, WINDOW_MS)
-
-  -- Первый проход сразу, далее — по таймеру.
-  tickOnce()
-  timerId = setInterval(tickOnce, period)
-end
-
-function M.stop()
-  if timerId then
-    clearInterval(timerId)
-    timerId = nil
-    logger.info(LOG_TAG, "stop(): interval cleared")
-  end
-end
-
--- Экспорт для тестов/отладки
+-- ==== Экспорт для scheduler.lua и отладки ====
+M.tickOnce     = tickOnce
 M._meters      = meters
-M._tickOnce    = tickOnce
 M._pushPoint   = pushPoint
 M._resetWindow = resetWindow
 M.STATUSES     = { OK = ST_OK, WARMUP = ST_WARMUP, RESET = ST_RESET, NO_DATA = ST_NO_DATA }
